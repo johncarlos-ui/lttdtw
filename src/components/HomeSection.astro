@@ -10,9 +10,9 @@ const content=blocks.filter(block=>!block.startsWith('**Line set large:'));
 const comparison=number===3 ? content.find(block=>block.startsWith('|')) : undefined;
 ---
 <section class={'home-band band-'+number}>
-  {number===10 && <img class="closing-scene" src="/images/workbench-close.webp" alt="" width="1440" height="810" loading="lazy"/>}
+  {number===10 && <img class="closing-scene" src="/images/workbench-close.webp" alt="" width="1120" height="630" loading="lazy"/>}
   <div class="wrap band-inner">
-    <div class="band-title">{number===10 && <img class="closing-stamp" src="/brand/tw-stamp_22_main-logo_dark-background_transparent.svg" alt="" width="112" height="112"/>}<h2>{title}</h2></div>
+    <div class="band-title">{number===10 && <img class="closing-stamp" src="/brand/bison-stamp_blue_dark-background_transparent.svg" alt="" width="112" height="112"/>}<h2>{title}</h2></div>
     <div class="band-body copy">{content.filter(block=>block!==comparison).map((block,i)=>{
       if(number===2 && i===0) {
         const sentences=block.replace(/^\*\*Text:\*\*\s*/,'').match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [];

@@ -14,8 +14,8 @@
   border:1px solid #ffffff40; border-radius:.45rem; color:white;
   background:rgb(13 15 16 / 90%); backdrop-filter:blur(18px);
 }
-.home .identity img { width:2.35rem; height:auto; }
-.home .identity span { font-size:.78rem; line-height:1.04; letter-spacing:-.025em; }
+.home .header .identity img { width:clamp(8rem,13vw,9.75rem); }
+
 .home .desktop-nav { gap:clamp(1rem,2.1vw,2.2rem); font-weight:600; font-size:.9rem; }
 .home .head-cta { padding:.68rem 1rem; font-size:.87rem; background:#f0f1ef; color:black; }
 .home .head-cta:hover { background:var(--blue); }

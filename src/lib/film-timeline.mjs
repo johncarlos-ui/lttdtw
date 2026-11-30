@@ -5,7 +5,7 @@ export const openingScreens = 1.4;
 const durations = [1.65, 2.45, 1.55, 1.75, 1.60, 1.55, .75];
 const starts = durations.map((_, i) => openingScreens + durations.slice(0, i).reduce((sum, v) => sum + v, 0));
 export const travelScreens = starts.at(-1) + durations.at(-1);
-const cameraMarks = [0, 17, 52, 99, 132, 160, frameCount - 1];
+const cameraMarks = [0, 17, 48, 79, 116, 151, frameCount - 1];
 const shotLengths = [openingScreens, ...durations.slice(0, 5)];
 const speeds = shotLengths.map((length, i) => (cameraMarks[i+1] - cameraMarks[i]) / length);
 // Adjacent camera segments share a velocity at each prop. The harmonic mean

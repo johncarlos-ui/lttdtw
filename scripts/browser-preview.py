@@ -31,6 +31,11 @@ function assetUrl(path){
   return urls.get(path)||path;
 }
 function source(path){return new TextDecoder().decode(bytes(assets[path][1]))}
+const tabIcon=document.createElement('link');
+tabIcon.rel='icon';
+tabIcon.type='image/svg+xml';
+tabIcon.href=assetUrl('/favicon.svg');
+document.head.append(tabIcon);
 function show(){
   const route=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'/';
   const doc=new DOMParser().parseFromString(pages[route],'text/html');

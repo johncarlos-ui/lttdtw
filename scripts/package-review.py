@@ -62,10 +62,10 @@ assert len(list((dist/'story').glob('frame-*.webp')))==192
 
 archive = base/'LTTDTW-Phase-1-Starter.zip'
 with ZipFile(archive,'w',compression=ZIP_DEFLATED) as z:
-    for item in ['README.md','package.json','package-lock.json','astro.config.mjs','.gitignore','client','scripts','public','src']:
+    for item in ['README.md','package.json','package-lock.json','astro.config.mjs','vercel.json','.gitignore','client','scripts','public','src']:
         f = base/item
         for source in ([f] if f.is_file() else sorted(f.rglob('*'))):
-            if source.is_file():
+            if source.is_file() and not (source.parent == base/'client' and source.name.startswith('TW-Stamp_')):
                 z.write(source,source.relative_to(base).as_posix())
     for source in sorted(dist.rglob('*')):
         if not source.is_file(): continue

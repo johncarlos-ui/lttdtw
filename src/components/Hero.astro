@@ -14,7 +14,7 @@ const department=segments[0]==='solutions' ? segments[1] : segments[0]==='tools'
 const station=department ? '/images/stations/'+department+'.webp' : '';
 ---
 <section class:list={['hero',home && 'home-hero',isStation && 'with-photo']}>
-  {(home||isStation) && <picture class="hero-photo"><source media="(max-width: 700px)" srcset={home?'/images/workbench-880.webp':station}/><img src={home?'/images/workbench-1760.webp':station} alt="" width={home?1760:621} height={home?990:412} fetchpriority="high"/></picture>}
+  {(home||isStation) && <picture class="hero-photo"><source media="(max-width: 700px)" width={home?880:1024} height={home?990:679} srcset={home?'/images/workbench-880.webp':station}/><img src={home?'/images/workbench-1760.webp':station} alt="" width={home?1760:1024} height={home?990:679} fetchpriority="high"/></picture>}
   <div class="wrap hero-inner">
     <div class="hero-title-group">
       <div class="eyebrow"><span class="blue-rule"></span>{getLine(body,'Small line above the headline')||page.name}</div>
