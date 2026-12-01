@@ -65,7 +65,7 @@ with ZipFile(archive,'w',compression=ZIP_DEFLATED) as z:
     for item in ['README.md','package.json','package-lock.json','astro.config.mjs','vercel.json','.gitignore','client','scripts','public','src']:
         f = base/item
         for source in ([f] if f.is_file() else sorted(f.rglob('*'))):
-            if source.is_file() and not (source.parent == base/'client' and source.name.startswith('TW-Stamp_')):
+            if source.is_file() and not (source.parent == base/'client' and source.suffix.lower()=='.zip'):
                 z.write(source,source.relative_to(base).as_posix())
     for source in sorted(dist.rglob('*')):
         if not source.is_file(): continue

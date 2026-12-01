@@ -3,6 +3,10 @@ import '../styles/site.css';
 import { byPath, questions, isOnHold } from '../lib/pages.mjs';
 const { page } = Astro.props;
 const s = page.settings;
+const host = process.env.VERCEL_ENV === 'preview' ? process.env.VERCEL_URL : (process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL);
+const origin = Astro.site || (host ? new URL('https://' + host) : undefined);
+const previewPath = '/brand/link-preview_dark_1200x630.jpg';
+const previewImage = origin ? new URL(previewPath, origin).href : previewPath;
 const marks = s.Markup || (/^\/solutions\/[^/]+\/[^/]+\/$/.test(page.path) ? 'Service details, the page path, and question-and-answer markup on part 6' : '');
 const schema = [];
 const org = { '@type':'Organization', name:'Let the Tool Do the Work' };
@@ -26,8 +30,18 @@ const nav = [['Departments','/solutions/'],['How it works','/how-it-works/'],['P
   <meta name="description" content={s['Search description']} />
   {!/^None\b/i.test(s['Search terms it owns']) && <meta name="keywords" content={s['Search terms it owns']} />}
   <meta name="robots" content="noindex,nofollow" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#15161A" />
   <title>{s['Page title']}</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolwork" />
+  <meta property="og:title" content={s['Page title']} />
+  <meta property="og:description" content={s['Search description']} />
+  <meta property="og:image" content={previewImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Toolwork — Let the tool do the work" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={previewImage} />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -37,7 +51,7 @@ const nav = [['Departments','/solutions/'],['How it works','/how-it-works/'],['P
 <body class:list={[page.path==='/' && 'home']}>
   <a class="skip" href="#main">Skip to content</a>
   <header class="header"><div class="wrap headrow">
-    <a class="identity" href="/" aria-label="Let the Tool Do the Work home"><img src="/brand/bison-side-by-side_blue_dark-background_transparent.svg" width="494" height="125" alt="" /></a>
+    <a class="identity" href="/" aria-label="Toolwork home"><img src="/brand/toolwork-name_white.svg" width="576" height="154" alt="" /></a>
     <nav aria-label="Primary" class="desktop-nav">{nav.map(([label,url])=><a href={url} aria-current={url===page.path?'page':undefined}>{label}</a>)}</nav>
     <a class="button head-cta" href="/book/">Book a 20-minute call</a>
     <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Mobile">{nav.map(([label,url])=><a href={url}>{label}</a>)}<a href="/book/">Book a 20-minute call</a></nav></details>
@@ -46,5 +60,5 @@ const nav = [['Departments','/solutions/'],['How it works','/how-it-works/'],['P
     {/page path/i.test(marks) && <nav class="wrap crumbs" aria-label="Breadcrumb">{crumbs.map(({url,name},i)=>i===crumbs.length-1?<span aria-current="page">{name}</span>:isOnHold(url)?<span>{name}</span>:<a href={url}>{name}</a>)}</nav>}
     <slot/>
   </main>
-  <footer><div class="wrap footgrid"><a href="/" class="identity" aria-label="Let the Tool Do the Work home"><img src="/brand/bison-side-by-side_blue_dark-background_transparent.svg" width="494" height="125" alt="" /></a><nav aria-label="Footer">{['/about/','/solutions/','/industries/','/tools/','/on-site-audit/','/how-we-work/','/pricing/','/book/'].filter(p=>!isOnHold(p)).map(p=><a href={p}>{byPath.get(p).name}</a>)}</nav></div></footer>
+  <footer><div class="wrap footgrid"><a href="/" class="identity" aria-label="Toolwork — Let the tool do the work, home"><img src="/brand/toolwork-logo_white-cyan.svg" width="576" height="201" alt="" /></a><nav aria-label="Footer">{['/about/','/solutions/','/industries/','/tools/','/on-site-audit/','/how-we-work/','/pricing/','/book/'].filter(p=>!isOnHold(p)).map(p=><a href={p}>{byPath.get(p).name}</a>)}</nav></div></footer>
 </body></html>

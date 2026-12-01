@@ -213,8 +213,8 @@ function animateStage(progress, near, {intro, isOpening, selected, local}) {
     const landing = clamp(local/.42);
     stage.style.setProperty('--stamp-scale',String(1+.48*(1-landing)**2));
     stage.style.setProperty('--stamp-y',-42*(1-landing)**2+'px');
-    stage.style.setProperty('--stamp-opacity',String(clamp(local/.12)));
-    stage.style.setProperty('--name-opacity',String(clamp((local-.24)/.22)));
+    stage.style.setProperty('--stamp-opacity',String(Math.min(clamp(local/.12), clamp((.56-local)/.12))));
+    stage.style.setProperty('--name-opacity',String(clamp((local-.58)/.15)));
   }
 
   positionBenchPoint(selected, near && !isOpening && selected<5, activeLine);

@@ -1,6 +1,6 @@
 .home .film-stage .film-stop .instrument.job-evidence {
   --evidence-pad: clamp(.9rem, 1.5vw, 1.35rem);
-  --evidence-accent: #4cc9f0;
+  --evidence-accent: var(--blue);
   --evidence-rule: #ffffff28;
   position: relative;
   padding: var(--evidence-pad);
