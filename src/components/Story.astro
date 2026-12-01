@@ -3,6 +3,7 @@ import { stops, metrics, displayMetric } from '../lib/story.mjs';
 import JobEvidence from './JobEvidence.astro';
 import { frameCount, travelScreens } from '../lib/film-timeline.mjs';
 import benchTrack from '../lib/bench-track.json';
+import { warehousePaths } from '../lib/warehouse-displays.mjs';
 import '../styles/home.css';
 import '../styles/sequence.css';
 const chapterNames = ['Lead', 'Booking', 'Route', 'Invoice', 'Payment', 'Dashboard', 'Close'];
@@ -15,6 +16,9 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
     <div class="film-visual" aria-hidden="true">
       <picture><source media="(max-width:700px)" width="880" height="990" srcset="/images/workbench-880.webp"/><img class="film-poster" src="/images/workbench-1760.webp" alt="" width="1760" height="990" loading="lazy" /></picture>
       <canvas class="film-canvas" width="1120" height="630"></canvas>
+      {benchTrack.screen.length > 0 && <svg class="warehouse-signals" viewBox="0 0 1120 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        {warehousePaths(0,0).map(p=><path data-ink={p.id} d={p.d} stroke={p.color} stroke-width={p.width} fill={p.fill} opacity={p.opacity} />)}
+      </svg>}
     </div>
     {benchTrack.screen?.length>0 && <svg class="screen-trace" aria-hidden="true" data-track={JSON.stringify(benchTrack.screen)}>
       <path class="screen-edge"/><path class="signal-leader"/>

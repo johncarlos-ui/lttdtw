@@ -1,6 +1,7 @@
 ---
 import {getLine,heading} from '../lib/pages.mjs';
 import { renderBody } from '../lib/render.mjs';
+import benchTrack from '../lib/bench-track.json';
 const {page}=Astro.props;
 const body=page.sections[0].body;
 const home=page.path==='/';
@@ -12,9 +13,11 @@ const isStation=/^\/(solutions|industries|integrations|tools)\/.+/.test(page.pat
 const segments=page.path.split('/').filter(Boolean);
 const department=segments[0]==='solutions' ? segments[1] : segments[0]==='tools' ? 'finance' : 'operations';
 const station=department ? '/images/stations/'+department+'.webp' : '';
+const homePoster=benchTrack.screen.length ? '/images/workbench-devices.webp' : '/images/workbench-1760.webp';
+const mobilePoster=benchTrack.screen.length ? '/images/workbench-devices-mobile.webp' : '/images/workbench-880.webp';
 ---
 <section class:list={['hero',home && 'home-hero',isStation && 'with-photo']}>
-  {(home||isStation) && <picture class="hero-photo"><source media="(max-width: 700px)" width={home?880:1024} height={home?990:679} srcset={home?'/images/workbench-880.webp':station}/><img src={home?'/images/workbench-1760.webp':station} alt="" width={home?1760:1024} height={home?990:679} fetchpriority="high"/></picture>}
+  {(home||isStation) && <picture class="hero-photo"><source media="(max-width: 700px)" width={home?880:1024} height={home?990:679} srcset={home?mobilePoster:station}/><img src={home?homePoster:station} alt="" width={home?1760:1024} height={home?990:679} fetchpriority="high"/></picture>}
   <div class="wrap hero-inner">
     <div class="hero-title-group">
       <div class="eyebrow"><span class="blue-rule"></span>{getLine(body,'Small line above the headline')||page.name}</div>

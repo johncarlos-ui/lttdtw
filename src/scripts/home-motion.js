@@ -1,6 +1,7 @@
 import Lenis from 'lenis';
 import { framePlayer } from './frames.js';
 import { filmPosition, chapterPosition } from '../lib/film-timeline.mjs';
+import { warehousePaths } from '../lib/warehouse-displays.mjs';
 
 const clamp = value => Math.max(0,Math.min(1,value));
 function smoothstep(value) {
@@ -16,6 +17,8 @@ const openingTitle = opening?.querySelector('.hero-inner');
 const openingContext = opening?.querySelector('.opening-context');
 const filmEntry = opening?.querySelector('.film-entry');
 const trace = film?.querySelector('.screen-trace');
+const signals = film?.querySelector('.warehouse-signals');
+const inks = new Map([...(signals?.querySelectorAll('[data-ink]') || [])].map(path=>[path.dataset.ink,path]));
 const keys = JSON.parse(trace?.dataset.track || '[]');
 const benchPoint = film?.querySelector('.bench-point');
 const benchTip = benchPoint?.querySelector('.bench-tip');
@@ -58,6 +61,36 @@ let activeBeat = -1;
 let lastMetric = -1;
 let libraries;
 let drawnFrame = -1;
+let signalsStarted;
+let signalsFrame = -1;
+let signalsProgress = -1;
+
+function paintSignals(frame) {
+  if (!signals) return;
+  const now=performance.now();
+  signalsStarted ??= now;
+  const startup=clamp((now-signalsStarted)/3800);
+  if (startup<1 && frame<112) schedule();
+  if (frame===signalsFrame && startup===signalsProgress) return;
+  signalsFrame=frame;
+  signalsProgress=startup;
+  const visible=new Set();
+  for (const ink of warehousePaths(frame,smoothstep(startup))) {
+    let node=inks.get(ink.id);
+    if (!node) {
+      node=document.createElementNS('http://www.w3.org/2000/svg','path');
+      signals.append(node);
+      inks.set(ink.id,node);
+    }
+    visible.add(ink.id);
+    node.setAttribute('d',ink.d);
+    node.setAttribute('stroke',ink.color);
+    node.setAttribute('stroke-width',ink.width);
+    node.setAttribute('fill',ink.fill);
+    node.setAttribute('opacity',ink.opacity);
+  }
+  for (const [id,node] of inks) if (!visible.has(id)) node.setAttribute('opacity',0);
+}
 
 function measureStage() {
   const box = stage.getBoundingClientRect();
@@ -270,6 +303,7 @@ function paint() {
   if (!near && lastStageProgress===target) return;
   const position=filmPosition(target);
   if (near && player) player.seek(position.frame);
+  if (near) paintSignals(Math.max(0,drawnFrame));
   if (layout && target===lastStageProgress && drawnFrame===lastDecoded) return;
   layout ??= measureStage();
   lastStageProgress=target;
@@ -319,6 +353,7 @@ async function enhanceScroll(version) {
 function resetMode() {
   generation++;
   drawnFrame=-1;
+  signalsStarted=undefined; signalsFrame=-1; signalsProgress=-1;
   if (benchPoint) benchPoint.hidden=true;
   trace?.classList.remove('visible');
   tracker?.kill(); tracker=null;
