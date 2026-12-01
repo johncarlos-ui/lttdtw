@@ -1,5 +1,6 @@
 import Lenis from 'lenis';
 import { framePlayer } from './frames.js';
+import { scrollVideo } from './scroll-video.js';
 import { filmPosition, chapterPosition } from '../lib/film-timeline.mjs';
 import { warehousePaths } from '../lib/warehouse-displays.mjs';
 
@@ -366,6 +367,7 @@ function resetMode() {
   activeBeat=-1;
   lastMetric=-1;
   film.classList.remove('film-summary','film-stamping','is-opening','at-first-frame','frame-ready');
+  film.classList.remove('hd-ready');
   film.classList.toggle('running',desktop.matches);
   opening.inert=false;
   if(openingTitle) openingTitle.inert=false;
@@ -386,9 +388,17 @@ function resetMode() {
   metricProgress(1);
   if (desktop.matches) {
     const source=window.resolveStoryFrame || (path=>path);
-    player=framePlayer(film.querySelector('canvas'),frameUrls.length,index=>source(frameUrls[index]),index=>{
-      drawnFrame=index;
+    let fallbackFrame=-1, showingHD=false;
+    const fallback=framePlayer(film.querySelector('canvas'),frameUrls.length,index=>source(frameUrls[index]),index=>{
+      fallbackFrame=index;
+      if (!showingHD) drawnFrame=index;
       film.classList.add('frame-ready');
+    },schedule);
+    const video=film.querySelector('.film-hd');
+    player=scrollVideo(video,video?.dataset.movie,frameUrls.length,fallback,index=>{
+      showingHD=index!==null;
+      film.classList.toggle('hd-ready',showingHD);
+      drawnFrame=index ?? fallbackFrame;
     },schedule);
     if ('ResizeObserver' in window) {
       lenis=new Lenis({autoRaf:true, lerp:.18, syncTouch:false});

@@ -1,8 +1,8 @@
 export const frameCount = 192;
-export const openingScreens = 1.4;
+export const openingScreens = 1.7;
 
 // Distances are measured in viewport heights. Booking includes the whole SMS exchange.
-const durations = [1.65, 2.45, 1.55, 1.75, 1.60, 1.55, .75];
+const durations = [1.8, 3.1, 1.7, 1.95, 1.8, 1.7, .85];
 const starts = durations.map((_, i) => openingScreens + durations.slice(0, i).reduce((sum, v) => sum + v, 0));
 export const travelScreens = starts.at(-1) + durations.at(-1);
 const cameraMarks = [0, 17, 48, 79, 116, 151, frameCount - 1];
