@@ -35,7 +35,7 @@ const departmentLinks = [...document.querySelectorAll('.steps a')];
 const words = [...document.querySelectorAll('.word-statement span')];
 const sentences = [...document.querySelectorAll('.sentences span')];
 const pairs = [...document.querySelectorAll('.band-3 tbody tr')];
-const audit = document.querySelector('.band-6 .table-scroll');
+const audit = document.querySelector('.band-6 .audit-details');
 const deptSteps = document.querySelector('.steps');
 const detailsProgress = new WeakMap();
 let lastDepartment = -1;
@@ -182,8 +182,9 @@ function metricProgress(value) {
 
 function animateStage(progress, near, {intro, isOpening, selected, local}) {
   const t = selected + local;
-  const titleFade = clamp((intro - .13) / .23);
-  const contextFade = Math.min(clamp((intro - .31) / .17),clamp((1 - intro) / .15));
+  const titleFade = clamp((intro - .14) / .16);
+  const contextEnter = clamp((intro - .34) / .14);
+  const contextFade = Math.min(contextEnter,clamp((1 - intro) / .15));
   opening.inert = !isOpening;
   if (openingTitle) openingTitle.inert = !isOpening || titleFade===1;
   if (openingContext) openingContext.inert = !isOpening || contextFade===0;
@@ -192,7 +193,7 @@ function animateStage(progress, near, {intro, isOpening, selected, local}) {
   stage.style.setProperty('--title-opacity', String(1-titleFade));
   stage.style.setProperty('--title-rise', -36*titleFade+'px');
   stage.style.setProperty('--context-opacity', String(contextFade));
-  stage.style.setProperty('--context-rise', (1-clamp((intro-.31)/.17))*18+'px');
+  stage.style.setProperty('--context-rise', (1-contextEnter)*18+'px');
   stage.style.setProperty('--story-light', String(clamp((intro - .80) / .20)));
   if (selected !== activeBeat || isOpening !== lastOpening) {
     lastOpening = isOpening;

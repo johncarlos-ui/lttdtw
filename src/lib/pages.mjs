@@ -60,7 +60,6 @@ export function splitTable(body) {
 export function isOnHold(path) {
   return path.startsWith('/integrations/') || [
     '/tools/profit-calculator/',
-    '/solutions/marketing/',
     '/profit-dashboard/',
   ].includes(path);
 }

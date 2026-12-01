@@ -1,0 +1,23 @@
+---
+import SoftwareLogo from './SoftwareLogo.astro';
+interface Props {
+  names: string[];
+}
+const { names } = Astro.props;
+---
+<section class="wrap software-strip" aria-label="Works with">
+  <strong>Works with</strong>
+  <ul role="list">
+    {names.map(name => <li><SoftwareLogo name={name} /></li>)}
+  </ul>
+</section>
+
+<style>
+  .software-strip { padding-block: clamp(1.6rem, 4vw, 3rem); border-block: 1px solid var(--line); }
+  strong { display: block; margin-bottom: .9rem; color: var(--blue); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; }
+  ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,7.5rem),1fr)); gap: 2px; padding: 0; margin: 0; list-style: none; }
+  li { display: flex; min-width: 0; }
+  @media (max-width: 35rem) {
+    ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+</style>

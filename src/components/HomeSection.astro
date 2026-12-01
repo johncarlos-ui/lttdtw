@@ -1,5 +1,5 @@
 ---
-import { getLine } from '../lib/pages.mjs';
+import { getLine, splitTable } from '../lib/pages.mjs';
 import { renderBody } from '../lib/render.mjs';
 const { section }=Astro.props;
 const {number,body}=section;
@@ -8,19 +8,29 @@ const blocks=body.split(/\n\s*\n/).filter(block=>!block.startsWith('**Heading:')
 const statement=number===2 ? getLine(body,'Line set large') : '';
 const content=blocks.filter(block=>!block.startsWith('**Line set large:'));
 const comparison=number===3 ? content.find(block=>block.startsWith('|')) : undefined;
+const comparisonData=comparison && splitTable(comparison);
 ---
 <section class={'home-band band-'+number}>
   {number===10 && <img class="closing-scene" src="/images/workbench-close.webp" alt="" width="1120" height="630" loading="lazy"/>}
   <div class="wrap band-inner">
     <div class="band-title">{number===10 && <img class="closing-stamp" src="/brand/tw-stamp-round_cyan.svg" alt="" width="112" height="112"/>}<h2>{title}</h2></div>
     <div class="band-body copy">{content.filter(block=>block!==comparison).map((block,i)=>{
+      if(number===6 && block.startsWith('|')) {
+        return <dl class="audit-details">{splitTable(block).rows.map(([label,description])=><div><dt>{label}</dt><dd>{description}</dd></div>)}</dl>;
+      }
       if(number===2 && i===0) {
         const sentences=block.replace(/^\*\*Text:\*\*\s*/,'').match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [];
         return <p class="sentences">{sentences.map(sentence=><span>{sentence}</span>)}</p>;
       }
       return <Fragment set:html={renderBody(block)}/>;
     })}</div>
-    {comparison && <div class="comparison-table" set:html={renderBody(comparison)} />}
+    {comparisonData && <div class="comparison-table"><table>
+      <thead><tr>{comparisonData.headers.map(label=><th scope="col">{label}</th>)}</tr></thead>
+      <tbody>{comparisonData.rows.map(row=><tr>{row.map((cell,i)=><td><div class="comparison-item">
+        <span class:list={['comparison-mark',i===0?'yes':'no']} aria-hidden="true">{i===0?'✓':'×'}</span>
+        <span>{cell}</span>
+      </div></td>)}</tr>)}</tbody>
+    </table></div>}
     {statement && <p class="word-statement">{statement.split(/\s+/).map((word,i)=><>{i>0?' ':''}<span>{word}</span></>)}</p>}
   </div>
 </section>

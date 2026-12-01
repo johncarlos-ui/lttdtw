@@ -146,7 +146,7 @@
   .home .job-film:not(.running) .opening-context { margin-top:clamp(5.1rem,10.6vh,8rem); }
   .home .job-film:not(.running) .hero-photo,.home .job-film:not(.running) .home-hero::after { height:100svh; }
   .home .hero-title-group h1 { font-size:clamp(3.15rem,min(6.2vw,9vh),7.5rem); }
-  .home .job-film.running { height:calc(100svh + var(--film-travel)); }
+  .home .job-film.running { --journey-height:clamp(4rem,8svh,5.5rem); height:calc(100svh + var(--film-travel)); }
   .home .running .hero.home-hero {
     position:absolute; inset:0; min-height:0; padding:0; background:transparent; z-index:1;
   }
@@ -167,27 +167,37 @@
   .home .running .film-visual::after { background:linear-gradient(0deg,#000e 0%,#0008 23%,#0002 48%,transparent 67%); }
   .home .running .film-visual::before { background:linear-gradient(90deg,#0008,transparent 59%); }
   .home .running .film-heading { margin-top:var(--nav-clear); padding-top:1rem; }
-  .home .running .film-panels { top:calc(var(--nav-clear) + 3.5rem); bottom:12%; padding-bottom:1.15rem; }
+  .home .running .film-panels { top:calc(var(--nav-clear) + 3.5rem); bottom:calc(var(--journey-height) + clamp(2rem,6svh,5rem)); padding-bottom:0; grid-template-rows:minmax(0,1fr); }
+  .home .running .film-controls { bottom:0; height:var(--journey-height); border-top:1px solid #77888a; background:rgb(14 19 22 / 97%); align-items:center; }
+  .journey-inner { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; }
+  .home .journey-inner nav { gap:clamp(.3rem,1vw,1rem); }
+  .home .journey-inner button { min-height:42px; padding:.6rem .1rem .1rem; }
+  .home .journey-inner a { white-space:nowrap; }
   .home .running .film-stop { grid-template-columns:minmax(0,1fr) minmax(16rem,.53fr); gap:clamp(2rem,6vw,7rem); }
   .home .running .instrument { position:relative; justify-self:end; width:min(100%,24rem); }
   .home .running .instrument::before { content:""; position:absolute; width:clamp(1.8rem,4.4vw,5rem); height:1px; right:100%; top:2.3rem; background:linear-gradient(90deg,transparent,var(--blue)); }
   .home .running [data-stop="1"] .instrument::before { display:none; }
   .home .running .film-caption h3 { max-width:21ch; font-size:clamp(2.35rem,min(4.6vw,7.2vh),5.5rem); }
   .home .running .film-label { margin-bottom:1rem; }
+  .home .running .film-dashboard h3 { font-size:clamp(2.4rem,min(5.8vw,7.2vh),6rem); }
+  .home .running .dash-values:not(.secondary) strong { font-size:clamp(2.4rem,min(5.55vw,7vh),6.2rem); }
   .home .steps { top:var(--nav-clear); }
   .home .dept-chapter { scroll-margin-top:calc(var(--nav-clear) + 3.65rem); }
   .home .station { top:calc(var(--nav-clear) + 3.4rem); }
   .home .dept-track { background:#000; }
 }
-@media(min-width:821px) and (max-height:710px) {
+@media(min-width:821px) and (max-height:800px) {
   .home { --nav-height:4.25rem; --nav-top:.6rem; }
   .home .header .identity img { width:7.5rem; }
   .home .running .film-heading { padding-block:.35rem; margin-top:var(--nav-clear); }
-  .home .running .film-panels { top:calc(var(--nav-clear) + 1.9rem); bottom:10%; padding-bottom:0; }
-  .home .running .film-dashboard .dash-values { margin-top:.55rem; }
-  .home .running .film-dashboard .dash-values>div { padding-block:.55rem; gap:.35rem; }
+  .home .running .film-panels { top:calc(var(--nav-clear) + 2rem); bottom:calc(var(--journey-height) + 1.25rem); }
+  .home .running .film-dashboard .dash-values { margin-top:.4rem; }
+  .home .running .film-dashboard .dash-values>div { padding-block:.45rem; gap:.25rem; }
   .home .running .film-dashboard .dash-values small { min-height:0; }
-  .home .running .film-dashboard h3 { font-size:2.5rem; }
+  .home .running .film-dashboard h3 { font-size:2.2rem; }
+  .home .running .film-dashboard h4,.home .running .film-dashboard>p { margin-top:.6rem; }
+  .home .running .film-dashboard .film-label { margin-bottom:.3rem; }
+  .home .running .dash-values:not(.secondary) strong { font-size:clamp(2.2rem,6.4vh,3rem); }
 }
 @media(max-width:820px),(pointer:coarse),(prefers-reduced-motion:reduce) {
   .home .headrow { justify-content:space-between; }

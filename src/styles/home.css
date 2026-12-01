@@ -151,9 +151,10 @@
 .band-5 .band-body li { counter-increment:stage; padding:0 0 1.4rem 2.5rem; position:relative; color:#c9cece; }
 .band-5 li::before { content:counter(stage,decimal-leading-zero); position:absolute; left:0; color:var(--blue); font-size:.9rem; font-variant-numeric:tabular-nums; font-weight:bold; }
 .band-5 li strong { display:block; font-size:1.22rem; letter-spacing:-.025em; color:white; }
-.band-6 .band-body th { background:#e1e3df; color:#242829; }
-.band-6 .band-body td,.band-6 .band-body th { border-color:#b9bebb; }
-.band-6 .table-scroll td:first-child { min-width:8rem; }
+.audit-details { margin:1.75rem 0; border-top:1px solid #a7b0ae; }
+.audit-details>div { display:grid; grid-template-columns:minmax(7rem,.62fr) 1.7fr; gap:1.25rem; padding-block:1.15rem; border-bottom:1px solid #b9bebb; }
+.audit-details dt { font:700 1rem/1.4 Arial,Helvetica,sans-serif; letter-spacing:-.015em; text-transform:none; }
+.audit-details dd { margin:0; color:#343b3c; }
 .band-8 { background:#111515; }
 .band-9 .band-body details { border-color:#454a4a; }
 .band-9 details:first-child { border-top:1px solid #454a4a; }
@@ -168,7 +169,7 @@
 .home footer .footgrid { padding-block:2.8rem; }
 .motion-details .sentences span,.motion-details .word-statement span { color:var(--ink,inherit); }
 .motion-details .band-3 tbody tr { opacity:var(--row-opacity,1); transform:translateX(var(--row-x,0)); }
-.motion-details .band-6 table { opacity:var(--audit-opacity,1); }
+.motion-details .audit-details { opacity:var(--audit-opacity,1); }
 @media(max-width:820px) {
   .band-inner,.section-intro { grid-template-columns:1fr; gap:1.5rem; }
   .band-title h2,.section-intro h2 { max-width:22ch; }
@@ -186,7 +187,7 @@
   .home .steps { gap:.25rem; }
   .home .steps a { padding:.7rem .65rem; }
   .band-5 .band-body ol { padding-left:.8rem; }
-  .band-6 .table-scroll td:first-child { min-width:5.5rem; }
+  .audit-details>div { grid-template-columns:1fr; gap:.3rem; }
 }
 @media(prefers-reduced-motion:reduce) {
   .home .steps,.home .station,.band-3 .band-title { position:static; }
@@ -208,8 +209,11 @@
 .home .band-2 .word-statement { max-width:unset; padding-top:.55em; font-size:clamp(3rem,7.9vw,9.5rem); line-height:.96; }
 .home .band-3 .band-title h2,.home .band-5 .band-title h2 { max-width:12ch; }
 .home .band-3 .band-title { position:static; }
-.home .comparison-table { grid-column:1/-1; }
-.home .comparison-table .table-scroll { margin:0; }
+.home .comparison-table { grid-column:1/-1; min-width:0; }
+.comparison-item { display:grid; grid-template-columns:auto minmax(0,1fr); gap:clamp(.35rem,.85vw,.9rem); overflow-wrap:anywhere; }
+.comparison-mark { font:600 .8em/1.4 Arial,sans-serif; }
+.comparison-mark.yes { color:#a0ccb3; }
+.comparison-mark.no { color:#dea4a4; }
 .home .comparison-table table { min-width:0; table-layout:fixed; }
 .home .comparison-table th { background:transparent; color:white; border-top:1px solid #727272; font-size:.86rem; }
 .home .comparison-table th,.home .comparison-table td { padding:clamp(.9rem,2vw,2rem) clamp(.7rem,2.3vw,2.8rem); }

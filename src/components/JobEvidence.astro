@@ -1,5 +1,6 @@
 ---
 import { confirmedPopups } from '../lib/software.mjs';
+import SoftwareLogo from './SoftwareLogo.astro';
 import '../styles/job-evidence.css';
 
 const { stop, i } = Astro.props;
@@ -90,5 +91,5 @@ const wave = [4,9,16,11,22,8,15,25,13,6,19,11,23,15,6,12,17,9,4];
       <div data-cue=".44"><small>Google Ads click</small><strong>$41</strong></div>
     </div>
   </>}
-  {stop.software.filter(name => confirmedPopups.has(i + ':' + name)).map(name => <span class="software-event">{name}</span>)}
+  {stop.software.filter(name => confirmedPopups.has(i + ':' + name)).map(name => <span class="software-event"><SoftwareLogo name={name}/></span>)}
 </div>

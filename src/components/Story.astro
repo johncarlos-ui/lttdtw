@@ -50,7 +50,10 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
       </article>
       <div class="film-end wrap" data-film-panel><img class="film-stamp" src="/brand/tw-stamp-round_cyan.svg" alt="" width="222" height="222"/><img class="film-signature" src="/brand/toolwork-logo_white-cyan.svg" alt="Toolwork — Let the tool do the work" width="576" height="201"/></div>
     </div>
-    <div class="film-controls wrap"><nav aria-label="Job story chapters">{chapterNames.map((name,i)=><button type="button" data-beat={i}>{name}</button>)}</nav><a href="#after-job">Skip story</a></div>
+    <div class="film-controls"><div class="journey-inner wrap">
+      <nav aria-label="Job story chapters">{chapterNames.map((name,i)=><button type="button" data-beat={i}>{name}</button>)}</nav>
+      <a href="#after-job">Skip story</a>
+    </div></div>
   </div>
 </div>
 <script id="job-frames" type="application/json" set:html={JSON.stringify(frameUrls)}></script>
