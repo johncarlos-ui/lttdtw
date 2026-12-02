@@ -4,15 +4,60 @@ import {renderBody} from '../lib/render.mjs';
 const {body}=Astro.props;
 ---
 <div class="copy">
-  {body.split(/\n\s*\n/).map(block=>{
+  {body.split(/\n\s*\n/).map((block,blockIndex)=>{
     if (!block.startsWith('|')) return <Fragment set:html={renderBody(block)}/>;
     const {headers, rows}=splitTable(block);
-    return <ul class="service-cards">{rows.map(([name, description, formula])=>{
+    return <ul class="service-cards">{rows.map(([name, description, formula],rowIndex)=>{
       const href=pageUrl(name);
-      return <li>
-        <div class="service-overview"><h3>{href?<a href={href}>{name}</a>:name}</h3><p>{description}</p></div>
-        <div class="service-formula"><span>{headers[2]}</span><p>{formula}</p></div>
+      const id='detail-'+Astro.props.sectionNumber+'-'+blockIndex+'-'+rowIndex;
+      return <li class="service-card">
+        <div class="service-rotor">
+          <div class="service-overview"><h3>{href?<a href={href}>{name}</a>:name}</h3><p>{description}</p></div>
+          <div class="service-formula" id={id}><h3>{headers[2]}</h3><p>{formula}</p>
+            {href && <a class="service-link" href={href} aria-label={'View '+name}>View {headers[0]==='Department'?'department':'service'} <span aria-hidden="true">↗</span></a>}
+          </div>
+        </div>
+        <button type="button" class="service-toggle" hidden aria-controls={id} aria-expanded="false" data-name={name}>
+          <span aria-hidden="true">⟳</span> <span class="toggle-label">Flip card</span>
+        </button>
       </li>;
     })}</ul>;
   })}
 </div>
+<script>
+  for (const card of document.querySelectorAll<HTMLElement>('.service-card')) {
+    const button = card.querySelector<HTMLButtonElement>('.service-toggle')!;
+    const label = button.querySelector<HTMLElement>('.toggle-label')!;
+    const front = card.querySelector<HTMLElement>('.service-overview')!;
+    const back = card.querySelector<HTMLElement>('.service-formula')!;
+    function showBack(open: boolean) {
+      const hiddenFace = open ? front : back;
+      if (hiddenFace.contains(document.activeElement)) button.focus({preventScroll:true});
+      front.inert = open;
+      back.inert = !open;
+      card.dataset.open = String(open);
+      button.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Flip back' : 'Flip card';
+      button.setAttribute('aria-label', label.textContent+' · '+button.dataset.name);
+    }
+    button.hidden = false;
+    showBack(false);
+    card.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse') showBack(true);
+    });
+    card.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'mouse' && !back.contains(document.activeElement)) showBack(false);
+    });
+    card.addEventListener('click', e => {
+      if (!(e.target instanceof Element) || e.target.closest('a')) return;
+      if (!button.contains(e.target) && window.getSelection()?.toString()) return;
+      showBack(card.dataset.open !== 'true');
+    });
+    card.addEventListener('focusout', e => {
+      if (e.relatedTarget instanceof Node && !card.contains(e.relatedTarget) && !card.matches(':hover')) showBack(false);
+    });
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Escape') showBack(false);
+    });
+  }
+</script>

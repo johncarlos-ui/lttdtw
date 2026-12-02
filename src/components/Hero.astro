@@ -9,17 +9,12 @@ const title=heading(page);
 const firstSentence=title.indexOf('. ')+1;
 const lead=body.split('\n\n').filter(s=>!s.startsWith('**Headline:')&&!s.startsWith('**Small line')&&!s.startsWith('**Button:')&&!s.startsWith('**Line under the button:')&&!s.startsWith('**Three facts')&&!s.startsWith('- ')&&!s.startsWith('**Link')).join('\n\n');
 const facts=home?body.split('\n').filter(s=>s.startsWith('- ')).map(s=>s.slice(2)):[];
-const isStation=/^\/(solutions|industries|integrations|tools)\/.+/.test(page.path);
-const segments=page.path.split('/').filter(Boolean);
-const department=segments[0]==='solutions' ? segments[1] : segments[0]==='tools' ? 'finance' : 'operations';
-const trade=segments[0]==='industries' && segments.length===2;
-const directory=page.path==='/solutions/';
-const station=trade ? '/images/trades/'+segments[1]+'.webp' : directory ? '/images/warehouse-dashboard.webp' : '/images/stations/'+department+'.webp';
+const pagePhoto='/images/editorial'+page.path.slice(0,-1)+'.webp';
 const homePoster=benchTrack.screen.length ? '/images/workbench-devices.webp' : '/images/workbench-1760.webp';
 const mobilePoster=benchTrack.screen.length ? '/images/workbench-devices-mobile.webp' : '/images/workbench-880.webp';
 ---
-<section class:list={['hero',home && 'home-hero',(isStation||directory) && 'with-photo',trade && 'trade-hero']}>
-  {(home||isStation||directory) && <picture class="hero-photo">{home && <source media="(max-width: 700px)" width="880" height="990" srcset={mobilePoster}/>}<img src={home?homePoster:station} alt="" width={home?1760:directory?1400:trade?1200:1024} height={home?990:directory?933:trade?800:679} fetchpriority="high"/></picture>}
+<section class:list={['hero',home ? 'home-hero' : 'interior-hero']}>
+  {home && <picture class="hero-photo"><source media="(max-width: 700px)" width="880" height="990" srcset={mobilePoster}/><img src={homePoster} alt="" width="1760" height="990" fetchpriority="high"/></picture>}
   <div class="wrap hero-inner">
     <div class="hero-title-group">
       <div class="eyebrow"><span class="blue-rule"></span>{getLine(body,'Small line above the headline')||page.name}</div>
@@ -30,6 +25,9 @@ const mobilePoster=benchTrack.screen.length ? '/images/workbench-devices-mobile.
       {getLine(body,'Button') && <div class="hero-actions"><a href="/book/" class="button hero-cta">{getLine(body,'Button')}</a></div>}
       {getLine(body,'Line under the button') && <p class="fine hero-note">{getLine(body,'Line under the button')}</p>}
     </div>
+    {!home && <figure class="route-portrait">
+      <img src={pagePhoto} width="1000" height="666" alt="" fetchpriority="high"/>
+    </figure>}
   </div>
   {home && <div class="opening-context wrap">
     <div class="hero-lead" set:html={renderBody(lead)} />

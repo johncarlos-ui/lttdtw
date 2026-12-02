@@ -20,7 +20,7 @@ export const softwareMarks = {
   HubSpot: { file: 'hubspot.png', symbol: true, source: 'https://www.hubspot.com/style-guide' },
   Gusto: { file: 'gusto.svg', source: 'https://gusto.com/about/press' },
   Stripe: { file: 'stripe.svg', source: 'https://stripe.com/newsroom/brand-assets' },
-  GoHighLevel: { file: 'highlevel.png', dark: true, source: 'https://marketing.gohighlevel.com/brandkit' },
+  GoHighLevel: { file: 'highlevel-on-white.svg', source: 'https://www.gohighlevel.com/' },
   CallRail: { file: 'callrail.png', symbol: true, source: 'https://www.callrail.com/news' },
   'Google Business Profile': { file: 'google-business-profile.png', symbol: true, source: 'https://business.google.com/en-all/business-profile/' },
   'Google Ads': { file: 'google-ads.svg', symbol: true, source: 'https://ads.google.com/home/' },

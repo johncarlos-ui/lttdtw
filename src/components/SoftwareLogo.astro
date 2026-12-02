@@ -8,7 +8,7 @@ const { name } = Astro.props;
 const mark = softwareMarks[name];
 const Tag = mark?.link ? 'a' : 'span';
 ---
-<Tag class:list={['software-logo', { 'has-symbol': mark?.symbol, 'on-dark': mark?.dark }]} href={mark?.link} title={mark?.attribution}>
+<Tag class:list={['software-logo', { 'has-symbol': mark?.symbol }]} href={mark?.link} title={mark?.attribution}>
   {mark && <img src={'/software/' + mark.file} alt={mark.symbol ? '' : name} decoding="async" loading="lazy" />}
   {(!mark || mark.symbol) && <span>{name}</span>}
 </Tag>
@@ -32,7 +32,6 @@ const Tag = mark?.link ? 'a' : 'span';
     letter-spacing: normal;
     text-transform: none;
   }
-  .software-logo.on-dark { background: #15161a; color: #fff; }
   img { display: block; width: min(100%, 7.2rem); height: 1.75rem; object-fit: contain; }
   .has-symbol img { width: 1.6rem; height: 1.6rem; flex: none; }
 </style>

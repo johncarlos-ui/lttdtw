@@ -1,0 +1,44 @@
+---
+import Calculator from './Calculator.astro';
+import DepartmentServices from './DepartmentServices.astro';
+import {getLine, sentenceHeading, splitTable} from '../lib/pages.mjs';
+import {renderBody} from '../lib/render.mjs';
+
+const {page, section, cards, paired} = Astro.props;
+const {name, number, body} = section;
+const title = getLine(body,'Heading') || getLine(body,'Headline') || sentenceHeading(name);
+const blocks = body.split(/\n\s*\n/).filter(block=>!/^\*\*(Heading|Headline):\*\*/.test(block));
+const content = blocks.join('\n\n');
+const formula = getLine(body,'The math');
+const rulesAt = blocks.findIndex(block=>block.startsWith('**The rules it works under:**'));
+const book = page.path === '/book/' && number === 2;
+const calculator = /^\/tools\/[^/]+\/$/.test(page.path) && number === 2;
+const closing = name === 'The button' || name === 'Bottom of the page';
+const faq = name === 'Straight answers';
+const theme = closing ? 'closing' : faq ? 'questions' : cards ? 'cards' : formula ? 'math' :
+  rulesAt >= 0 ? 'rules' : paired ? 'paired' : 'article';
+const example = getLine(body,'Example, with made-up numbers');
+const rest = blocks.filter(block=>!block.startsWith('**The math:**') && !(example && block.startsWith('**Example, with made-up numbers:**')));
+---
+<section class:list={['interior-section', 'section-'+theme]} data-enter>
+  <div class="wrap section-shell">
+    <header class="section-title"><h2>{title}</h2></header>
+    {formula ? <div class="math-layout">
+      <div class="math-face">
+        <div class="math-sign" aria-hidden="true">ƒ<span>(x)</span></div>
+        <span class="detail-label">The math</span>
+        <p>{formula}</p>
+      </div>
+      <div class="math-reading copy">
+        {example && <div class="worked-example"><h3>Example, with made-up numbers</h3><p>{example}</p></div>}
+        <Fragment set:html={renderBody(rest.join('\n\n'))}/>
+      </div>
+    </div> : rulesAt >= 0 ? <div class="rules-layout">
+      <div class="rules-intro copy" set:html={renderBody(blocks.slice(0,rulesAt).join('\n\n'))}/>
+      <div class="rule-list copy"><h3>The rules it works under</h3><Fragment set:html={renderBody(blocks.slice(rulesAt+1).join('\n\n'))}/></div>
+    </div> : cards ? <DepartmentServices body={content} sectionNumber={number}/>
+    : book ? <div class="section-reading"><p class="fine">Booking is unavailable in this preview.</p><fieldset disabled class="input-grid"><legend>Booking details</legend>{splitTable(body).rows.map(([label,note],i)=><label>{label}<input type={i===2?'tel':i===3?'email':'text'} required={note==='Required'}/><small>{note}</small></label>)}</fieldset></div>
+    : calculator ? <Calculator page={page} section={section}/>
+    : <div class:list={['copy','section-reading',faq && 'faq-items']} set:html={renderBody(content)}/>}
+  </div>
+</section>
