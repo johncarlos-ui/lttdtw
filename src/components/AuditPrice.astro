@@ -1,0 +1,16 @@
+---
+import {getLine, splitTable} from '../lib/pages.mjs';
+const {section}=Astro.props;
+const [price,...details]=splitTable(section.body).rows;
+---
+<section class="copy-section audit-price">
+  <div class="wrap price-layout">
+    <div class="price-heading">
+      <h2>{getLine(section.body,'Heading')}</h2>
+      <p class="published-price">{price[1]}</p>
+    </div>
+    <dl class="price-details">{details.map(([term,value])=>
+      <div><dt>{term}</dt><dd>{value}</dd></div>
+    )}</dl>
+  </div>
+</section>

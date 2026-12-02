@@ -7,8 +7,12 @@ import Departments from '../components/Departments.astro';
 import Calculator from '../components/Calculator.astro';
 import DepartmentServices from '../components/DepartmentServices.astro';
 import SoftwareStrip from '../components/SoftwareStrip.astro';
+import DepartmentDirectory from '../components/DepartmentDirectory.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import AuditPrice from '../components/AuditPrice.astro';
+import TradeDirectory from '../components/TradeDirectory.astro';
 import '../styles/interior.css';
-import {pages, isOnHold, getLine, splitTable} from '../lib/pages.mjs';
+import {pages, isOnHold, getLine, splitTable, sentenceHeading} from '../lib/pages.mjs';
 import {renderBody} from '../lib/render.mjs';
 import {software} from '../lib/software.mjs';
 export function getStaticPaths(){
@@ -21,13 +25,13 @@ const family=page.path.split('/').filter(Boolean);
 const dept=family[0]==='solutions'?pages.find(p=>p.path==='/solutions/'+family[1]+'/')?.name:undefined;
 const names=software[home?'Home':dept]||[];
 const children=pages.filter(p=>p.path!==page.path&&!isOnHold(p.path)&&p.path.startsWith(page.path)&&p.path.split('/').filter(Boolean).length===family.length+1);
-const childLinks = ['/solutions/','/industries/','/tools/'].includes(page.path)||Boolean(dept && family.length===2);
+const childLinks = page.path==='/tools/'||Boolean(dept && family.length===2);
 const interiorScene = {
   'industries':'invoice', 'on-site-audit':'operations', 'how-we-work':'human-resources',
   'about':'human-resources', 'book':'sales'
 }[family[0]] || 'marketing';
 const illustratedSection = sections.find(s=>s.name==='Where it shows on your Profit Dashboard')
-  ?? sections.find(s=>s.number===3) ?? sections[0];
+  ?? sections.find(s=>s.number===(page.path==='/pricing/'?4:3)) ?? sections[0];
 const showsDashboard=illustratedSection?.name==='Where it shows on your Profit Dashboard' || ['tools','pricing'].includes(family[0]);
 const interiorPhoto=showsDashboard ? '/images/warehouse-dashboard.webp' : '/images/stations/'+interiorScene+'.webp';
 ---
@@ -37,21 +41,35 @@ const interiorPhoto=showsDashboard ? '/images/warehouse-dashboard.webp' : '/imag
   {sections.map(s=>{
     if(home && s.number===4)return <Departments section={s}/>;
     if(home)return <HomeSection section={s}/>;
+    if(s.number===2) {
+      if(page.path==='/solutions/') return <DepartmentDirectory section={s}/>;
+      if(page.path==='/how-it-works/') return <ProcessSteps section={s}/>;
+      if(page.path==='/pricing/') return <AuditPrice section={s}/>;
+      if(page.path==='/industries/') return <TradeDirectory section={s}/>;
+    }
     const book=page.path==='/book/' && s.number===2;
     const calc=page.path.startsWith('/tools/') && family.length===2 && s.number===2;
     const close=s.name==='The button'||s.name==='Bottom of the page';
     const illustrated=s===illustratedSection && !close;
-    const services=dept && family.length===2 && s.body.includes('| Work | What it does | How we count the money |');
+    const cards=(dept && family.length===2 && s.body.includes('| Work | What it does | How we count the money |'))
+      || (page.path==='/pricing/' && s.body.includes('| Part | What it covers | How it is charged |'));
     const hasHeading=Boolean(getLine(s.body,'Heading')||getLine(s.body,'Headline'));
-    return <section class:list={['copy-section',close && 'closing',illustrated && 'illustrated-section',s.name==='Straight answers' && 'faq-section']}>
+    if(s.name==='Straight answers') {
+      const faqBody=s.body.split(/\n\s*\n/).filter(block=>!block.startsWith('**Heading:**') && !block.startsWith('**Headline:**')).join('\n\n');
+      return <section class="copy-section faq-section"><div class="wrap faq-layout">
+        <h2>{getLine(s.body,'Heading')||getLine(s.body,'Headline')||s.name}</h2>
+        <div class="copy faq-items" set:html={renderBody(faqBody)}/>
+      </div></section>;
+    }
+    return <section class:list={['copy-section',close && 'closing',illustrated && 'illustrated-section']}>
       {close && <img class="interior-closing-photo" src="/images/workbench-close.webp" width="1120" height="630" loading="lazy" alt=""/>}
       <div class="wrap article-body">
       {illustrated && <figure class="interior-scene"><img src={interiorPhoto} width={showsDashboard?1400:1024} height={showsDashboard?933:679} loading="lazy" alt=""/></figure>}
       <div class="section-content">
       {close && <img class="closing-stamp" src="/brand/tw-stamp-round_cyan.svg" width="92" height="92" alt="" />}
-      {!hasHeading && <h2>{s.name}</h2>}
+      {!hasHeading && <h2>{sentenceHeading(s.name)}</h2>}
       {book ? <><h2>{getLine(s.body,'Heading')}</h2><p class="fine">Booking is unavailable in this preview.</p><fieldset disabled class="input-grid"><legend>Booking details</legend>{splitTable(s.body).rows.map(([label,note],i)=><label>{label}<input type={i===2?'tel':i===3?'email':'text'} required={note==='Required'}/><small>{note}</small></label>)}</fieldset></> :
-       calc ? <Calculator page={page} section={s}/> : services ? <DepartmentServices body={s.body}/> : <div class="copy" set:html={renderBody(s.body)} />}
+       calc ? <Calculator page={page} section={s}/> : cards ? <DepartmentServices body={s.body}/> : <div class="copy" set:html={renderBody(s.body)} />}
       </div></div></section>
   })}
   {childLinks && children.length>0 && <nav class="related wrap" aria-label={page.name}><ul>{children.map(p=><li><a href={p.path}>{p.name}</a></li>)}</ul></nav>}

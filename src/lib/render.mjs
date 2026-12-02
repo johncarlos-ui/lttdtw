@@ -1,4 +1,4 @@
-import { cells, pageUrl } from './pages.mjs';
+import { cells, pageUrl, sentenceHeading } from './pages.mjs';
 
 export const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const inline = value => escape(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -16,11 +16,12 @@ function labeled(label, value) {
     return '';
   }
   if (label === 'Button') return link('/book/', value, 'button');
-  if (label === 'Headline' || label === 'Heading') return '<h2>' + content + '</h2>';
-  if (label.includes('heading')) return '<h3>' + content + '</h3>';
+  if (label === 'Headline' || label === 'Heading') return '<h2>' + inline(sentenceHeading(value)) + '</h2>';
+  if (label.includes('heading')) return '<h3>' + inline(sentenceHeading(value)) + '</h3>';
   if (label === 'Line set large') return '<p class="statement">' + value.split(/\s+/).map(word=>'<span>' + escape(word) + '</span>').join(' ') + '</p>';
   if (label === 'Small line above the headline') return '<p class="eyebrow">' + content + '</p>';
   if (label === 'Text') return '<p>' + content + '</p>';
+  if (label === 'The math') return '<div class="calculation-line"><span>' + escape(label) + '</span><p>' + content + '</p></div>';
   if (/^Line under|^Small print/.test(label)) return '<p class="fine">' + content + '</p>';
   return '<p>' + (value ? '<strong>' + escape(label) + ':</strong> ' + content : '<strong>' + escape(label) + '</strong>') + '</p>';
 }
@@ -31,7 +32,7 @@ export function renderBody(body) {
       const [head,,...rows] = lines.filter(line=>line.startsWith('|')).map(cells);
       return '<div class="table-scroll"><table><thead><tr>' + head.map(h=>'<th scope="col">' + inline(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(row=>'<tr>'+row.map((cell,i)=>{
         const href = i === 0 && pageUrl(cell);
-        return '<td>' + (href ? link(href,cell) : inline(cell)) + '</td>';
+        return '<td><span class="mobile-column" aria-hidden="true">' + inline(head[i] || '') + '</span>' + (href ? link(href,cell) : inline(cell)) + '</td>';
       }).join('')+'</tr>').join('') + '</tbody></table></div>';
     }
     const list = lines[0].startsWith('- ') ? 'ul' : /^\d+\.\s/.test(lines[0]) ? 'ol' : '';

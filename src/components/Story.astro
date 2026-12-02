@@ -17,7 +17,7 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
       <picture><source media="(max-width:700px)" width="880" height="990" srcset="/images/workbench-880.webp"/><img class="film-poster" src="/images/workbench-1760.webp" alt="" width="1760" height="990" loading="lazy" /></picture>
       <canvas class="film-canvas" width="1120" height="630"></canvas>
       {benchTrack.movie && <video class="film-hd" data-movie={benchTrack.movie} width="1920" height="1080" preload="none" muted playsinline disablepictureinpicture></video>}
-      {benchTrack.screen.length > 0 && <svg class="warehouse-signals" viewBox="0 0 1120 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      {benchTrack.displays && <svg class="warehouse-signals" viewBox="0 0 1120 630" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         {warehousePaths(0,0).map(p=><path data-ink={p.id} d={p.d} stroke={p.color} stroke-width={p.width} fill={p.fill} opacity={p.opacity} />)}
       </svg>}
     </div>
@@ -43,7 +43,7 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
         <JobEvidence stop={stop} i={i}/>
       </article>)}
       <article class="film-dashboard wrap" data-film-panel>
-        <div class="dash-head"><div><p class="film-label">Job #4127</p><h3>Profit Dashboard</h3></div><img src="/brand/tw-monogram_white.svg" width="42" height="34" alt="" /></div>
+        <div class="dash-head"><div><p class="film-label">Job #4127</p><h3>Profit dashboard</h3></div><img src="/brand/tw-monogram_white.svg" width="42" height="34" alt="" /></div>
         <div class="dash-values">{metrics.slice(0,3).map(metricCell).map(m=><div><small>{m.label}</small><strong data-from={m.start} data-to={m.end} data-currency={m.currency}>{m.value}</strong></div>)}</div>
         <h4>Your numbers</h4><div class="dash-values secondary">{metrics.slice(3).map(metricCell).map(m=><div><small>{m.label}</small><strong data-from={m.start} data-to={m.end} data-currency={m.currency}>{m.value}</strong></div>)}</div>
         <p>Built around the numbers you want to see.</p>

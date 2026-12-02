@@ -1,0 +1,13 @@
+---
+import {getLine, splitTable, sentenceHeading} from '../lib/pages.mjs';
+const {section}=Astro.props;
+const {rows}=splitTable(section.body);
+---
+<section class="process-section copy-section">
+  <div class="wrap process-layout">
+    <h2>{getLine(section.body,'Heading')}</h2>
+    <ol class="process-steps">{rows.map(([step,description])=>
+      <li><h3>{sentenceHeading(step.replace(/^\d+\.\s*/,''))}</h3><p>{description}</p></li>
+    )}</ol>
+  </div>
+</section>

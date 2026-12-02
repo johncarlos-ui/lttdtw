@@ -45,9 +45,21 @@ if (indexed.size !== pages.length || new Set(pages.map(p => p.path)).size !== pa
   throw new Error('The page inventory and page settings disagree.');
 }
 export const byPath = new Map(pages.map(page => [page.path, page]));
+// Normalize the display forms used in the supplied headings, preserving acronyms,
+// proper names, and the capitalization of any subsequent sentence.
+export function sentenceHeading(value) {
+  const text=value.trim()
+    .replace(/\bOn-Site\b/g,'on-site')
+    .replace(/\bAudit\b/g,'audit')
+    .replace(/\bProfit Dashboard\b/g,'profit dashboard')
+    .replace(/\bHuman Resources\b/g,'human resources')
+    .replace(/\b(Sales|Marketing|Operations|Finance)\b/g, name=>name.toLowerCase());
+  return text.replace(/(^|[.!?]\s+)([a-z])/g, (_,before,letter)=>before+letter.toUpperCase());
+}
 export function getLine(body, label) {
   const prefix = '**' + label + ':** ';
-  return body.split('\n').find(line => line.startsWith(prefix))?.slice(prefix.length) || '';
+  const line=body.split('\n').find(line => line.startsWith(prefix))?.slice(prefix.length) || '';
+  return label==='Heading' || label==='Headline' ? sentenceHeading(line) : line;
 }
 export function heading(page) { return getLine(page.sections[0].body, 'Headline'); }
 export function questions(section) {

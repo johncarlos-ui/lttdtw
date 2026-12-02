@@ -1,0 +1,15 @@
+---
+import {pageUrl, splitTable} from '../lib/pages.mjs';
+const {section}=Astro.props;
+---
+<section class="directory-section wrap" aria-labelledby="trade-directory-heading">
+  <h2 id="trade-directory-heading">{section.name}</h2>
+  <ul class="trade-directory">{splitTable(section.body).rows.map(([trade,description])=>{
+    const href=pageUrl(trade);
+    const slug=href.split('/').filter(Boolean).at(-1);
+    return <li><a href={href}>
+      <img src={'/images/trades/'+slug+'.webp'} loading="lazy" width="1200" height="800" alt=""/>
+      <div><h3>{trade}</h3><p>{description}</p></div>
+    </a></li>;
+  })}</ul>
+</section>

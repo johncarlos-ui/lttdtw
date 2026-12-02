@@ -12,12 +12,14 @@ const facts=home?body.split('\n').filter(s=>s.startsWith('- ')).map(s=>s.slice(2
 const isStation=/^\/(solutions|industries|integrations|tools)\/.+/.test(page.path);
 const segments=page.path.split('/').filter(Boolean);
 const department=segments[0]==='solutions' ? segments[1] : segments[0]==='tools' ? 'finance' : 'operations';
-const station=department ? '/images/stations/'+department+'.webp' : '';
+const trade=segments[0]==='industries' && segments.length===2;
+const directory=page.path==='/solutions/';
+const station=trade ? '/images/trades/'+segments[1]+'.webp' : directory ? '/images/warehouse-dashboard.webp' : '/images/stations/'+department+'.webp';
 const homePoster=benchTrack.screen.length ? '/images/workbench-devices.webp' : '/images/workbench-1760.webp';
 const mobilePoster=benchTrack.screen.length ? '/images/workbench-devices-mobile.webp' : '/images/workbench-880.webp';
 ---
-<section class:list={['hero',home && 'home-hero',isStation && 'with-photo']}>
-  {(home||isStation) && <picture class="hero-photo"><source media="(max-width: 700px)" width={home?880:1024} height={home?990:679} srcset={home?mobilePoster:station}/><img src={home?homePoster:station} alt="" width={home?1760:1024} height={home?990:679} fetchpriority="high"/></picture>}
+<section class:list={['hero',home && 'home-hero',(isStation||directory) && 'with-photo',trade && 'trade-hero']}>
+  {(home||isStation||directory) && <picture class="hero-photo">{home && <source media="(max-width: 700px)" width="880" height="990" srcset={mobilePoster}/>}<img src={home?homePoster:station} alt="" width={home?1760:directory?1400:trade?1200:1024} height={home?990:directory?933:trade?800:679} fetchpriority="high"/></picture>}
   <div class="wrap hero-inner">
     <div class="hero-title-group">
       <div class="eyebrow"><span class="blue-rule"></span>{getLine(body,'Small line above the headline')||page.name}</div>
