@@ -5,7 +5,7 @@ const { page } = Astro.props;
 const s = page.settings;
 const host = process.env.VERCEL_ENV === 'preview' ? process.env.VERCEL_URL : (process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL);
 const origin = Astro.site || (host ? new URL('https://' + host) : undefined);
-const previewPath = '/brand/link-preview_dark_1200x630.jpg';
+const previewPath = '/brand/link-preview_dark_1200x630.jpg?v=1.2';
 const previewImage = origin ? new URL(previewPath, origin).href : previewPath;
 const marks = s.Markup || (/^\/solutions\/[^/]+\/[^/]+\/$/.test(page.path) ? 'Service details, the page path, and question-and-answer markup on part 6' : '');
 const schema = [];
@@ -39,7 +39,7 @@ const nav = [['Departments','/solutions/'],['How it works','/how-it-works/'],['P
   <meta property="og:image" content={previewImage} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Toolwork — Let the tool do the work" />
+  <meta property="og:image:alt" content="Toolwork — LET THE TOOL DO THE WORK" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={previewImage} />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -60,5 +60,5 @@ const nav = [['Departments','/solutions/'],['How it works','/how-it-works/'],['P
     {/page path/i.test(marks) && <nav class="wrap crumbs" aria-label="Breadcrumb">{crumbs.map(({url,name},i)=>i===crumbs.length-1?<span aria-current="page">{name}</span>:isOnHold(url)?<span>{name}</span>:<a href={url}>{name}</a>)}</nav>}
     <slot/>
   </main>
-  <footer><div class="wrap footgrid"><a href="/" class="identity" aria-label="Toolwork — Let the tool do the work, home"><img src="/brand/toolwork-logo_white-cyan.svg" width="576" height="201" alt="" /></a><nav aria-label="Footer">{['/about/','/solutions/','/industries/','/tools/','/on-site-audit/','/how-we-work/','/pricing/','/book/'].filter(p=>!isOnHold(p)).map(p=><a href={p}>{byPath.get(p).name}</a>)}</nav></div></footer>
+  <footer><div class="wrap footgrid"><a href="/" class="identity" aria-label="Toolwork — LET THE TOOL DO THE WORK, home"><img src="/brand/toolwork-logo_white-cyan.svg" width="576" height="197" alt="" /></a><nav aria-label="Footer">{['/about/','/solutions/','/industries/','/tools/','/on-site-audit/','/how-we-work/','/pricing/','/book/'].filter(p=>!isOnHold(p)).map(p=><a href={p}>{byPath.get(p).name}</a>)}</nav></div></footer>
 </body></html>
