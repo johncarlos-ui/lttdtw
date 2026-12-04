@@ -4,6 +4,8 @@ Astro website source and public assets.
 
 Use the Toolwork v1.2 brand pack for artwork. The primary logo uses the uppercase tagline “LET THE TOOL DO THE WORK”. The website header uses the name alone, and shared links use the supplied dark preview image from `7_Web/social`.
 
+Append `?design=review` to any page to preview the full-width hero images and tagline header. Internal navigation keeps the review active within that visit.
+
 ## Run locally
 
 Place the authorized site copy at `client/Website_Page_Copy_v1_3.md`. Astro reads this file at build time. Obtain it through your project handoff and keep it local.

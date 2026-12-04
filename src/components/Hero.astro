@@ -25,7 +25,7 @@ const mobilePoster=benchTrack.screen.length ? '/images/workbench-devices-mobile.
       {getLine(body,'Button') && <div class="hero-actions"><a href="/book/" class="button hero-cta">{getLine(body,'Button')}</a></div>}
       {getLine(body,'Line under the button') && <p class="fine hero-note">{getLine(body,'Line under the button')}</p>}
     </div>
-    {!home && <figure class="route-portrait">
+    {!home && <figure class="route-portrait" data-route={page.path}>
       <img src={pagePhoto} width="1000" height="666" alt="" fetchpriority="high"/>
     </figure>}
   </div>
