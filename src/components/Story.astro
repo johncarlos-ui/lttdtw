@@ -41,6 +41,7 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
           <p class="caption-help">Select a line to revisit its moment.</p>
         </div>
         <JobEvidence stop={stop} i={i}/>
+        {i===2 && <img class="dispatch-still" src="/story/frame-104.webp" alt="The full dispatch monitor shows the route across town." width="1120" height="630" loading="lazy"/>}
       </article>)}
       <article class="film-dashboard wrap" data-film-panel>
         <div class="dash-head"><div><p class="film-label">Job #4127</p><h3>Profit dashboard</h3></div><img src="/brand/tw-monogram_white.svg" width="42" height="34" alt="" /></div>
@@ -58,6 +59,10 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
 </div>
 <script id="job-frames" type="application/json" set:html={JSON.stringify(frameUrls)}></script>
 <div id="after-job" tabindex="-1"></div>
+<style>
+  .dispatch-still { display:block; grid-column:1/-1; width:100%; height:auto; }
+  .running .dispatch-still { display:none; }
+</style>
 <script>
   import '../scripts/home-motion.js';
 </script>

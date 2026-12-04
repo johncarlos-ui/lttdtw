@@ -27,17 +27,14 @@ function portion(points,t) {
   return [...points.slice(0,i+1),[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]];
 }
 
-const streets = [
-  [[.06,.43],[.29,.43],[.39,.23],[.9,.23]],
-  [[.06,.88],[.27,.65],[.52,.65],[.63,.81],[.94,.81]],
-  [[.21,.08],[.21,.48],[.34,.65],[.34,.92]],
-  [[.72,.08],[.59,.35],[.65,.56],[.78,.87]],
-  [[.04,.68],[.29,.29],[.63,.29],[.78,.53],[.96,.53]]
+// Follow the cyan line in the photographed dispatch map.
+const route = [
+  [.041,.65],[.204,.554],[.213,.565],[.381,.563],[.418,.599],[.47,.671],
+  [.503,.64],[.59,.514],[.673,.412],[.697,.531],[.708,.570],
+  [.688,.63],[.7,.679],[.734,.759],[.746,.791],[.795,.846],[.852,.933]
 ];
-const route = [[.09,.72],[.28,.5],[.46,.5],[.59,.35],[.76,.35],[.87,.20]];
 
-// The phone glass and the visible part of the office monitor face the camera.
-// The field tablet shows its case, and the invoice uses the interactive HTML panel.
+// The phone UI and the route use the same coordinates in the movie and frame fallback.
 export function warehousePaths(frame) {
   const layers = [];
   for (const [device, keys] of Object.entries(benchTrack.displays ?? {})) {
@@ -66,16 +63,11 @@ export function warehousePaths(frame) {
       ink('delivery',[[[.65,.739],[.71,.77],[.83,.699]]],'#a9e7eb',.021,message);
       ink('home',[[[.34,.945],[.66,.945]]],'#d0e1e2',.016,.70);
     } else if (device === 'monitor') {
-      const progress = clamp((frame-74)/38);
-      const line = portion(route,.1+progress*.9);
+      const progress = clamp((frame-78)/36);
+      const line = portion(route,progress);
       const [x,y] = line.at(-1);
-      ink('map',[rect(.012,.025,.976,.94)],'none',0,.47,'#0c2328');
-      ink('streets',streets,'#8ca6ac',.0027,.58);
-      ink('blocks',[rect(.10,.14,.082,.09),rect(.13,.28,.06,.08),rect(.47,.12,.10,.055),rect(.82,.56,.07,.11),rect(.43,.78,.075,.085)],'none',0,.32,'#6d9399');
-      ink('planned',[route],'#84a1a7',.004,.65);
-      ink('route',[line],'#78e1e9',.0065,.95);
-      ink('stops',[circle(.09,.72,.014),circle(.87,.20,.014)],'#bcefed',.003,1,'#0a282e');
-      ink('van',[circle(x,y,.008)],'none',0,1,'#edffff');
+      ink('route',[line],'#81dbe0',.004,.82);
+      ink('van',[circle(x,y,.009)],'#e3fbfa',.002,.95,'#94e7e8');
     }
   }
   return layers;
