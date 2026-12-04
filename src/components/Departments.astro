@@ -1,5 +1,5 @@
 ---
-import { splitTable, getLine, pageUrl, sentenceHeading } from '../lib/pages.mjs';
+import { departmentPhoto, splitTable, getLine, pageUrl, sentenceHeading } from '../lib/pages.mjs';
 const { section } = Astro.props;
 const { rows, headers } = splitTable(section.body);
 const slug = name => name.toLowerCase().replaceAll(' ','-');
@@ -9,7 +9,7 @@ const slug = name => name.toLowerCase().replaceAll(' ','-');
   <div class="dept-track">
     <nav class="steps" aria-label="Five departments">{rows.map(([name])=><a href={'#department-'+slug(name)}>{name}</a>)}</nav>
     <div class="stations">{rows.map(([name,...details])=><div class="dept-chapter" id={'department-'+slug(name)}><article class="station">
-      <div class="station-photo"><figure><img loading="lazy" src={'/images/stations/'+slug(name)+'.webp'} width="1024" height="679" alt="" /></figure>
+      <div class="station-photo"><figure><img loading="lazy" src={departmentPhoto(slug(name))} width="1024" height="679" alt="" /></figure>
         <h3>{pageUrl(name)?<a href={pageUrl(name)}>{sentenceHeading(name)}</a>:sentenceHeading(name)}</h3>
       </div>
       <div class="station-copy"><dl>{details.map((detail,j)=><div><dt>{headers[j+1]}</dt><dd>{detail}</dd></div>)}</dl></div>

@@ -80,3 +80,8 @@ export function pageUrl(name) {
   const key = (alias[name] || name).toLowerCase();
   return pages.find(p => p.name.toLowerCase() === key && !isOnHold(p.path))?.path;
 }
+export function departmentPhoto(slug) {
+  return slug === 'human-resources'
+    ? '/images/editorial/directory/human-resources.webp'
+    : '/images/stations/'+slug+'.webp';
+}

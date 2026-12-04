@@ -1,5 +1,5 @@
 ---
-import {getLine, pageUrl, sentenceHeading, splitTable} from '../lib/pages.mjs';
+import {departmentPhoto, getLine, pageUrl, sentenceHeading, splitTable} from '../lib/pages.mjs';
 const {section}=Astro.props;
 const {rows,headers}=splitTable(section.body);
 ---
@@ -12,7 +12,7 @@ const {rows,headers}=splitTable(section.body);
       <div class="flip-stage">
         <div class="card-rotor">
           <div class="card-cover">
-            <img src={'/images/editorial/directory/'+slug+'.webp'} width="1000" height="666" loading="lazy" alt=""/>
+            <img src={departmentPhoto(slug)} width="1000" height="666" loading="lazy" alt=""/>
             <span class="card-count">{count} pieces of work</span>
           </div>
           <dl class="card-details" id={'details-'+slug}>
@@ -20,10 +20,11 @@ const {rows,headers}=splitTable(section.body);
             <div><dt>{headers[3]}</dt><dd>{outcome}</dd></div>
           </dl>
         </div>
+        <button hidden type="button" class="card-toggle" aria-controls={'details-'+slug} aria-expanded="false" data-name={name}>Flip card</button>
       </div>
       <div class="department-card-foot">
         <h3><a href={href}>{sentenceHeading(name)}</a></h3>
-        <button hidden type="button" class="card-toggle" aria-controls={'details-'+slug} aria-expanded="false" data-name={name}>Details</button>
+        <a class="card-link" href={href} aria-label={'Details for '+name}>Details</a>
       </div>
     </article>;
   })}</div>
@@ -33,11 +34,11 @@ const {rows,headers}=splitTable(section.body);
   for (const card of document.querySelectorAll<HTMLElement>('.department-card')) {
     const toggle=card.querySelector<HTMLButtonElement>('.card-toggle')!;
     const details=card.querySelector<HTMLElement>('.card-details')!;
-    let pinned=false;
     function flip(open:boolean) {
       card.dataset.open=String(open);
       toggle.setAttribute('aria-expanded',String(open));
-      toggle.setAttribute('aria-label',(open?'Hide':'Show')+' details for '+toggle.dataset.name);
+      toggle.textContent=open?'Flip back':'Flip card';
+      toggle.setAttribute('aria-label',toggle.textContent+' – '+toggle.dataset.name);
       details.setAttribute('aria-hidden',String(!open));
     }
     toggle.hidden=false;
@@ -45,13 +46,14 @@ const {rows,headers}=splitTable(section.body);
     card.addEventListener('pointerenter',event=>{
       if(hover.matches && event.pointerType==='mouse') flip(true);
     });
-    card.addEventListener('pointerleave',()=>{if(!pinned) flip(false)});
+    card.addEventListener('pointerleave',event=>{
+      if (hover.matches && event.pointerType==='mouse') flip(false);
+    });
     toggle.addEventListener('click',()=>{
-      pinned=card.dataset.open!=='true';
-      flip(pinned);
+      flip(card.dataset.open!=='true');
     });
     card.addEventListener('keydown',event=>{
-      if(event.key==='Escape'){pinned=false;flip(false);}
+      if(event.key==='Escape') flip(false);
     });
   }
 </script>

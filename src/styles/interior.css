@@ -136,7 +136,7 @@
 .department-cards { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(.9rem,1.5vw,1.4rem); }
 .department-card { grid-column:span 2; position:relative; min-width:0; border:1px solid #3a4448; background:#1c2125; }
 .department-card:nth-last-child(-n+2) { grid-column:span 3; }
-.flip-stage { perspective:80rem; }
+.flip-stage { position:relative; perspective:80rem; }
 .card-cover { position:relative; min-height:13rem; overflow:hidden; background:#111718; }
 .card-cover img { position:absolute; inset:0; height:100%; width:100%; object-fit:cover; }
 .card-count { position:absolute; top:1rem; left:1rem; padding:.35rem .65rem; color:white; background:#101518e8; font-size:.84rem; font-weight:600; }
@@ -146,12 +146,13 @@
 .department-card[data-open] .card-rotor { display:grid; transform-style:preserve-3d; transition:transform .44s cubic-bezier(.2,.68,.2,1); }
 .department-card[data-open] .card-rotor>* { grid-area:1/1; backface-visibility:hidden; }
 .department-card[data-open] .card-details { transform:rotateY(180deg); }
+.department-card[data-open] .card-details { padding-bottom:4.4rem; }
 .department-card[data-open="true"] .card-rotor { transform:rotateY(180deg); }
 .department-card-foot { position:static; display:flex; align-items:center; justify-content:space-between; gap:.65rem; padding:1rem 1.2rem; border-top:1px solid #3a4448; }
 .department-card-foot h3 { position:relative; z-index:2; font-size:clamp(1.35rem,2vw,2rem); }
 .department-card-foot a { text-decoration-thickness:1px; text-decoration-color:#6d979b; }
-.card-toggle { font:600 .9rem/1.3 Arial,sans-serif; color:var(--blue); padding:.6rem .75rem; border:1px solid #56777b; border-radius:.2rem; background:transparent; cursor:pointer; }
-.card-toggle::before { content:""; position:absolute; inset:0; z-index:1; }
+.department-card-foot .card-link { display:inline-flex; align-items:center; min-height:2.75rem; color:var(--blue); font-weight:700; }
+.card-toggle { position:absolute; right:.8rem; bottom:.8rem; min-height:2.75rem; font:600 .85rem/1.3 Arial,sans-serif; color:#f2f9f8; padding:.5rem .85rem; border:1px solid #8aa5a8; border-radius:.2rem; background:#172427f2; cursor:pointer; }
 .card-toggle:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
 .department-card:focus-within { border-color:var(--blue); }
 .process-layout,.price-layout { display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr); gap:clamp(1.75rem,6vw,7rem); align-items:start; }
