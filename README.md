@@ -2,7 +2,7 @@
 
 Astro website source and public assets.
 
-Use the Toolwork v1.2 brand pack for artwork. The primary logo uses the uppercase tagline “LET THE TOOL DO THE WORK”. The website header uses the name alone, and shared links use the supplied dark preview image from `7_Web/social`.
+Use the Toolwork v1.2 brand pack for artwork. The primary logo uses the uppercase tagline “LET THE TOOL DO THE WORK”. The website header uses the primary white-and-cyan lockup at 180 pixels wide or larger. Shared links use the supplied dark preview image from `7_Web/social`.
 
 ## Run locally
 
