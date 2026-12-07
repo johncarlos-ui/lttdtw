@@ -17,7 +17,6 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
       <div class="film-shot">
         <img class="film-poster" src={filmAssetUrl('/images/workbench-1760.webp')} alt="" width="1760" height="990" loading="lazy" />
         <canvas class="film-canvas" width="1120" height="630"></canvas>
-        {benchTrack.movie && <video class="film-hd" data-movie={filmAssetUrl(benchTrack.movie)} width="1280" height="720" preload="none" muted playsinline disablepictureinpicture></video>}
         {benchTrack.displays && <svg class="warehouse-signals" viewBox="0 0 1120 630" aria-hidden="true" focusable="false">
           {warehousePaths(0,0).map(p=><path data-ink={p.id} d={p.d} stroke={p.color} stroke-width={p.width} fill={p.fill} opacity={p.opacity} />)}
         </svg>}

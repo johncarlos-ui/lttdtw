@@ -15,13 +15,7 @@ const velocities = [speeds[0], ...speeds.slice(1).map((speed, i) =>
   2 * speeds[i] * speed / (speeds[i] + speed)), 0];
 const unit = n => Math.max(0, Math.min(1, n));
 
-// A short opening drift gives way continuously to scroll by the first chapter.
-export const openingDriftMs = 2800;
-export function openingCameraFrame(frame, elapsedMs) {
-  const t = unit(elapsedMs / openingDriftMs);
-  const remaining = unit(1 - frame / cameraMarks[1]);
-  return frame + 12 * t * t * (3 - 2 * t) * remaining ** 1.2;
-}
+export const openingEndFrame = cameraMarks[1];
 
 export function chapterPosition(chapter, local) {
   return (starts[chapter] + durations[chapter] * unit(local)) / travelScreens;

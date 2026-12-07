@@ -1,7 +1,6 @@
 import Lenis from 'lenis';
 import { framePlayer } from './frames.js';
-import { scrollVideo } from './scroll-video.js';
-import { filmPosition, chapterPosition, openingCameraFrame, openingDriftMs } from '../lib/film-timeline.mjs';
+import { filmPosition, chapterPosition, openingEndFrame } from '../lib/film-timeline.mjs';
 import { warehousePaths } from '../lib/warehouse-displays.mjs';
 
 const clamp = value => Math.max(0,Math.min(1,value));
@@ -14,6 +13,7 @@ const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 const film = document.querySelector('.job-film');
 const stage = film?.querySelector('.film-stage');
 const opening = stage?.querySelector('.home-hero');
+const compactCanvas = opening?.querySelector('.opening-sequence');
 const openingTitle = opening?.querySelector('.hero-inner');
 const openingContext = opening?.querySelector('.opening-context');
 const filmEntry = opening?.querySelector('.film-entry');
@@ -51,12 +51,10 @@ const cuesByPanel = panels.map(panel => [...panel.querySelectorAll('[data-cue]')
 const surfacesByPanel = panels.map(panel => [...panel.querySelectorAll('.film-caption,.instrument')]);
 const numberFormat = new Intl.NumberFormat('en-US');
 const frameUrls = JSON.parse(document.getElementById('job-frames')?.textContent || '[]');
-let generation = 0;
 let renderRequest = 0;
 let mobileAnimation = 0;
 let mobileObserver;
 let player;
-let tracker;
 let lenis;
 let sizeObserver;
 let layout = null;
@@ -65,9 +63,7 @@ let lastStageProgress = -1;
 let lastDecoded = -1;
 let activeBeat = -1;
 let lastMetric = -1;
-let libraries;
 let drawnFrame = -1;
-let openingStarted;
 let signalsStarted;
 let signalsFrame = -1;
 let signalsProgress = -1;
@@ -205,7 +201,6 @@ function animateStage(near, {intro, isOpening, selected, local}) {
   if (openingTitle) openingTitle.inert = !isOpening || titleFade===1;
   if (openingContext) openingContext.inert = !isOpening || contextFade===0;
   film.classList.toggle('is-opening', isOpening);
-  film.classList.toggle('at-first-frame',drawnFrame<=0);
   stage.style.setProperty('--title-opacity', String(1-titleFade));
   stage.style.setProperty('--title-rise', -36*titleFade+'px');
   stage.style.setProperty('--context-opacity', String(contextFade));
@@ -312,24 +307,24 @@ function paintDetails() {
 }
 function paint() {
   renderRequest=0;
-  if (!desktop.matches) { paintDetails(); return; }
+  if (!desktop.matches) {
+    if (player && compactCanvas) {
+      const box = compactCanvas.getBoundingClientRect();
+      if (box.height && box.bottom >= 0 && box.top < innerHeight) {
+        player.seek(clamp(-box.top / box.height) * openingEndFrame);
+      }
+    }
+    paintDetails();
+    return;
+  }
   const bounds=film.getBoundingClientRect();
   const travel=Math.max(1,film.offsetHeight-stage.offsetHeight);
-  const target=clamp(tracker ? tracker.progress : -bounds.top/travel);
+  const target=clamp(-bounds.top/travel);
   const near=bounds.top<innerHeight*1.2 && bounds.bottom>0;
   if (bounds.bottom<=innerHeight+2) paintDetails();
   if (!near && lastStageProgress===target) return;
   const position=filmPosition(target);
-  if (near && player) {
-    let frame = position.frame;
-    if (position.isOpening && drawnFrame >= 0) {
-      openingStarted ??= performance.now();
-      const elapsed = performance.now() - openingStarted;
-      frame = openingCameraFrame(frame, elapsed);
-      if (elapsed < openingDriftMs) schedule();
-    }
-    player.seek(frame);
-  }
+  if (near) player?.seek(position.frame);
   if (near) paintSignals(Math.max(0,drawnFrame));
   if (layout && target===lastStageProgress && drawnFrame===lastDecoded) return;
   layout ??= measureStage();
@@ -342,51 +337,12 @@ function schedule() {
   if (!renderRequest) renderRequest=requestAnimationFrame(paint);
 }
 
-function loadScript(src) {
-  return new Promise((resolve,reject)=>{
-    const tag=document.createElement('script');
-    tag.src=src; tag.async=true;
-    tag.onload=resolve; tag.onerror=reject;
-    document.head.append(tag);
-  });
-}
-function loadMotionLibraries() {
-  if (!libraries) {
-    const cdn='https://cdn.jsdelivr.net/npm/';
-    libraries=loadScript(cdn+'gsap@3.15.1/dist/gsap.min.js')
-      .then(()=>loadScript(cdn+'gsap@3.15.1/dist/ScrollTrigger.min.js'));
-  }
-  return libraries;
-}
-async function enhanceScroll(version) {
-  try {
-    await loadMotionLibraries();
-    if(version!==generation || !desktop.matches) return;
-    const {gsap,ScrollTrigger}=window;
-    if(!gsap || !ScrollTrigger) return;
-    gsap.registerPlugin(ScrollTrigger);
-    // Native sticky geometry is identical before and after the plugin loads.
-    tracker=ScrollTrigger.create({
-      trigger:film, start:'top top',
-      end:()=>'+='+Math.max(1,film.offsetHeight-stage.offsetHeight),
-      invalidateOnRefresh:true, onUpdate:schedule, onRefresh:invalidateLayout
-    });
-    ScrollTrigger.refresh();
-    schedule();
-  } catch {
-    // The locally bundled wheel driver and sticky playhead also work offline.
-    schedule();
-  }
-}
 function resetMode() {
-  generation++;
   drawnFrame=-1;
-  openingStarted=undefined;
   stage.style.removeProperty('--shot-focus');
   signalsStarted=undefined; signalsFrame=-1; signalsProgress=-1;
   if (benchPoint) benchPoint.hidden=true;
   trace?.classList.remove('visible');
-  tracker?.kill(); tracker=null;
   sizeObserver?.disconnect(); sizeObserver=null;
   layout=null; lastStageProgress=-1; lastDecoded=-1;
   lenis?.destroy(); lenis=null;
@@ -395,8 +351,7 @@ function resetMode() {
   cancelAnimationFrame(mobileAnimation);
   activeBeat=-1;
   lastMetric=-1;
-  film.classList.remove('film-summary','film-stamping','is-opening','at-first-frame','frame-ready');
-  film.classList.remove('hd-ready');
+  film.classList.remove('film-summary','film-stamping','is-opening','frame-ready');
   film.classList.toggle('running',desktop.matches);
   opening.inert=false;
   if(openingTitle) openingTitle.inert=false;
@@ -415,24 +370,19 @@ function resetMode() {
     }
   }
   metricProgress(1);
+  const canvas = desktop.matches ? film.querySelector('.film-canvas') : compactCanvas;
+  if (canvas && !reduced.matches) {
+    const source = window.resolveStoryFrame || (path=>path);
+    player = framePlayer(canvas, desktop.matches ? frameUrls.length : openingEndFrame + 1,
+      index=>source(frameUrls[index]), index=>{
+        drawnFrame=index;
+        film.classList.add('frame-ready');
+      }, schedule);
+  }
   if (desktop.matches) {
-    const source=window.resolveStoryFrame || (path=>path);
-    let fallbackFrame=-1, showingHD=false;
-    const fallback=framePlayer(film.querySelector('canvas'),frameUrls.length,index=>source(frameUrls[index]),index=>{
-      fallbackFrame=index;
-      if (!showingHD) drawnFrame=index;
-      film.classList.add('frame-ready');
-    },schedule);
-    const video=film.querySelector('.film-hd');
-    player=scrollVideo(video,video?.dataset.movie,frameUrls.length,fallback,index=>{
-      showingHD=index!==null;
-      film.classList.toggle('hd-ready',showingHD);
-      drawnFrame=index ?? fallbackFrame;
-    },schedule);
     if ('ResizeObserver' in window) {
       lenis=new Lenis({autoRaf:true, lerp:.18, syncTouch:false});
       lenis.on('scroll',()=>{
-        tracker?.update();
         // Lenis has already advanced the document for this display tick.
         // Draw from that same position instead of chasing it on a second clock.
         if (renderRequest) cancelAnimationFrame(renderRequest);
@@ -442,7 +392,6 @@ function resetMode() {
       sizeObserver.observe(stage);
       for (const surface of surfacesByPanel.flat()) sizeObserver.observe(surface);
     }
-    if (/^https?:$/.test(location.protocol)) enhanceScroll(generation);
   } else if (!reduced.matches && 'IntersectionObserver' in window) {
     mobileObserver = new IntersectionObserver(([entry])=>{
       if(!entry.isIntersecting) return;
