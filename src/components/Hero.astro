@@ -15,6 +15,7 @@ const mobilePoster=benchTrack.screen.length ? '/images/workbench-devices-mobile.
 ---
 <section class:list={['hero',home ? 'home-hero' : 'interior-hero']}>
   {home && <picture class="hero-photo"><source media="(max-width: 700px)" width="880" height="990" srcset={mobilePoster}/><img src={homePoster} alt="" width="1760" height="990" fetchpriority="high"/></picture>}
+  {!home && <img class="route-photo" src={pagePhoto} alt="" width="1500" height="1000" fetchpriority="high" data-route={page.path}/>}
   <div class="wrap hero-inner">
     <div class="hero-title-group">
       <div class="eyebrow"><span class="blue-rule"></span>{getLine(body,'Small line above the headline')||page.name}</div>
@@ -25,9 +26,6 @@ const mobilePoster=benchTrack.screen.length ? '/images/workbench-devices-mobile.
       {getLine(body,'Button') && <div class="hero-actions"><a href="/book/" class="button hero-cta">{getLine(body,'Button')}</a></div>}
       {getLine(body,'Line under the button') && <p class="fine hero-note">{getLine(body,'Line under the button')}</p>}
     </div>
-    {!home && <figure class="route-portrait" data-route={page.path}>
-      <img src={pagePhoto} width="1000" height="666" alt="" fetchpriority="high"/>
-    </figure>}
   </div>
   {home && <div class="opening-context wrap">
     <div class="hero-lead" set:html={renderBody(lead)} />

@@ -1,7 +1,7 @@
 /* Film chrome and editorial titles. The default is the stacked, readable edition. */
 .home {
   --nav-top:clamp(.75rem,2.35vh,1.65rem);
-  --nav-height:5rem;
+  --nav-height:6rem;
   --nav-clear:calc(var(--nav-top) + var(--nav-height) + .8rem);
 }
 .home .header {
@@ -9,7 +9,7 @@
   border:0; background:transparent; pointer-events:none;
 }
 .home .headrow {
-  pointer-events:auto; width:min(56rem,calc(100% - 2 * var(--gutter))); height:var(--nav-height);
+  pointer-events:auto; width:min(56rem,calc(100% - 2 * var(--gutter))); min-height:var(--nav-height);
   margin:auto; gap:clamp(1rem,2vw,2.4rem); padding:0 .7rem 0 1.25rem;
   border:1px solid #ffffff40; border-radius:.45rem; color:white;
   background:rgb(21 22 26 / 95%); backdrop-filter:blur(18px);
@@ -17,7 +17,6 @@
 
 
 .home .desktop-nav { gap:clamp(1rem,2.1vw,2.2rem); font-weight:600; font-size:.9rem; }
-.home .headrow .identity img { width:clamp(7.5rem,8.8vw,8rem); }
 .home .head-cta { padding:.68rem 1rem; font-size:.87rem; background:#f0f1ef; color:black; }
 .home .head-cta:hover { background:var(--blue); }
 .home .hero.home-hero { position:relative; overflow:hidden; background:#050505; border:0; }
@@ -187,8 +186,7 @@
   .home .dept-track { background:#000; }
 }
 @media(min-width:821px) and (max-height:800px) {
-  .home { --nav-height:4.25rem; --nav-top:.6rem; }
-  .home .header .identity img { width:7.5rem; }
+  .home { --nav-height:5.25rem; --nav-top:.6rem; }
   .home .running .film-heading { padding-block:.35rem; margin-top:var(--nav-clear); }
   .home .running .film-panels { top:calc(var(--nav-clear) + 2rem); bottom:calc(var(--journey-height) + 1.25rem); }
   .home .running .film-dashboard .dash-values { margin-top:.4rem; }
@@ -211,6 +209,7 @@
   .home .opening-context .facts { margin-top:1.6rem; }
 }
 @media(max-width:820px) {
+  .home { --nav-height:5rem; }
   .home .head-cta { display:none; }
   .home .headrow { width:calc(100% - 1.5rem); padding:0 1rem; }
   .home .mobile-nav nav { right:.75rem; margin-top:.75rem; }
