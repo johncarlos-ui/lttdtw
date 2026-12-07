@@ -1,5 +1,5 @@
 import Lenis from 'lenis';
-import { framePlayer } from './frames.js';
+import { deskPlayer } from './desk-player.js';
 import { filmPosition, chapterPosition, openingEndFrame } from '../lib/film-timeline.mjs';
 import { warehousePaths } from '../lib/warehouse-displays.mjs';
 
@@ -50,7 +50,6 @@ const linesByPanel = panels.map(panel => [...panel.querySelectorAll('[data-capti
 const cuesByPanel = panels.map(panel => [...panel.querySelectorAll('[data-cue]')]);
 const surfacesByPanel = panels.map(panel => [...panel.querySelectorAll('.film-caption,.instrument')]);
 const numberFormat = new Intl.NumberFormat('en-US');
-const frameUrls = JSON.parse(document.getElementById('job-frames')?.textContent || '[]');
 let renderRequest = 0;
 let mobileAnimation = 0;
 let mobileObserver;
@@ -372,9 +371,7 @@ function resetMode() {
   metricProgress(1);
   const canvas = desktop.matches ? film.querySelector('.film-canvas') : compactCanvas;
   if (canvas && !reduced.matches) {
-    const source = window.resolveStoryFrame || (path=>path);
-    player = framePlayer(canvas, desktop.matches ? frameUrls.length : openingEndFrame + 1,
-      index=>source(frameUrls[index]), index=>{
+    player = deskPlayer(canvas, index=>{
         drawnFrame=index;
         film.classList.add('frame-ready');
       }, schedule);

@@ -1,7 +1,6 @@
 ---
 import {getLine,heading,pageHeroPhoto} from '../lib/pages.mjs';
 import { renderBody } from '../lib/render.mjs';
-import benchTrack from '../lib/bench-track.json';
 import { filmAssetUrl } from '../lib/film-timeline.mjs';
 const {page}=Astro.props;
 const body=page.sections[0].body;
@@ -11,8 +10,8 @@ const firstSentence=title.indexOf('. ')+1;
 const lead=body.split('\n\n').filter(s=>!s.startsWith('**Headline:')&&!s.startsWith('**Small line')&&!s.startsWith('**Button:')&&!s.startsWith('**Line under the button:')&&!s.startsWith('**Three facts')&&!s.startsWith('- ')&&!s.startsWith('**Link')).join('\n\n');
 const facts=home?body.split('\n').filter(s=>s.startsWith('- ')).map(s=>s.slice(2)):[];
 const pagePhoto=pageHeroPhoto(page.path);
-const homePoster=benchTrack.screen.length ? '/images/workbench-devices.webp' : '/images/workbench-1760.webp';
-const mobilePoster=benchTrack.screen.length ? '/images/workbench-devices-mobile.webp' : '/images/workbench-880.webp';
+const homePoster='/images/desk-opening.webp';
+const mobilePoster='/images/desk-portrait.webp';
 ---
 <section class:list={['hero',home ? 'home-hero' : 'interior-hero']}>
   {home && <picture class="hero-photo"><source media="(max-width: 700px)" width="880" height="1440" srcset={filmAssetUrl(mobilePoster)}/><img src={filmAssetUrl(homePoster)} alt="" width="1760" height="990" fetchpriority="high"/></picture>}

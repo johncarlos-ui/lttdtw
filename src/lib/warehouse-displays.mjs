@@ -1,4 +1,4 @@
-import benchTrack from './bench-track.json' with { type: 'json' };
+import benchTrack from './desk-scene.mjs';
 
 const clamp = n => Math.max(0, Math.min(1, n));
 function cornersAt(track, frame) {
@@ -28,11 +28,7 @@ function portion(points,t) {
 }
 
 // Follow the cyan line in the photographed dispatch map.
-const route = [
-  [.041,.65],[.204,.554],[.213,.565],[.381,.563],[.418,.599],[.47,.671],
-  [.503,.64],[.59,.514],[.673,.412],[.697,.531],[.708,.570],
-  [.688,.63],[.7,.679],[.734,.759],[.746,.791],[.795,.846],[.852,.933]
-];
+const route = [[.034,.64],[.192,.54],[.38,.55],[.47,.66],[.68,.40],[.715,.55],[.69,.62],[.755,.773],[.86,.92]];
 
 // The phone UI and the route use the same coordinates in the movie and frame fallback.
 export function warehousePaths(frame) {

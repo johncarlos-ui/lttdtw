@@ -219,7 +219,7 @@
        (pointer:coarse) and (prefers-reduced-motion:no-preference) {
   .home .opening-sequence {
     display:block; grid-area:1/1; position:relative; z-index:-2;
-    width:100%; height:100%; min-width:0; min-height:0; object-fit:cover;
+    width:100%; height:100%; min-width:0; min-height:0; object-fit:cover; object-position:25% center;
     opacity:0; pointer-events:none;
   }
   .home .frame-ready .opening-sequence { opacity:1; }

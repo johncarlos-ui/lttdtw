@@ -2,12 +2,11 @@
 import { stops, metrics, displayMetric } from '../lib/story.mjs';
 import JobEvidence from './JobEvidence.astro';
 import { filmAssetUrl, frameCount, travelScreens } from '../lib/film-timeline.mjs';
-import benchTrack from '../lib/bench-track.json';
+import benchTrack from '../lib/desk-scene.mjs';
 import { warehousePaths } from '../lib/warehouse-displays.mjs';
 import '../styles/home.css';
 import '../styles/sequence.css';
 const chapterNames = ['Lead', 'Booking', 'Route', 'Invoice', 'Payment', 'Dashboard', 'Close'];
-const frameUrls = Array.from({length:frameCount}, (_,i) => filmAssetUrl('./story/frame-'+String(i).padStart(3,'0')+'.webp'));
 const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:metric.to, currency:metric.money ? 'usd' : undefined, value:displayMetric(metric,metric.to) });
 ---
 <div class="job-film" id="job-story" data-count={frameCount} style={'--film-travel:'+Math.round(travelScreens*100)+'svh'}>
@@ -15,7 +14,7 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
     <slot/>
     <div class="film-visual" aria-hidden="true">
       <div class="film-shot">
-        <img class="film-poster" src={filmAssetUrl('/images/workbench-1760.webp')} alt="" width="1760" height="990" loading="lazy" />
+        <img class="film-poster" src={filmAssetUrl('/images/desk-opening.webp')} alt="" width="1760" height="990" loading="lazy" />
         <canvas class="film-canvas" width="1120" height="630"></canvas>
         {benchTrack.displays && <svg class="warehouse-signals" viewBox="0 0 1120 630" aria-hidden="true" focusable="false">
           {warehousePaths(0,0).map(p=><path data-ink={p.id} d={p.d} stroke={p.color} stroke-width={p.width} fill={p.fill} opacity={p.opacity} />)}
@@ -42,7 +41,7 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
           <p class="caption-help">Select a line to revisit its moment.</p>
         </div>
         <JobEvidence stop={stop} i={i}/>
-        {i===2 && <img class="dispatch-still" src={filmAssetUrl('/story/frame-104.webp')} alt="The full dispatch monitor shows the route across town." width="1120" height="630" loading="lazy"/>}
+        {i===2 && <img class="dispatch-still" src={filmAssetUrl('/images/desk-dispatch.webp')} alt="The full dispatch monitor shows the route across town." width="1120" height="630" loading="lazy"/>}
       </article>)}
       <article class="film-dashboard wrap" data-film-panel>
         <div class="dash-head"><div><p class="film-label">Job #4127</p><h3>Profit dashboard</h3></div><img src="/brand/tw-monogram_white.svg" width="42" height="34" alt="" /></div>
@@ -58,7 +57,6 @@ const metricCell = (metric) => ({ label:metric.label, start:metric.from, end:met
     </div></div>
   </div>
 </div>
-<script id="job-frames" type="application/json" set:html={JSON.stringify(frameUrls)}></script>
 <div id="after-job" tabindex="-1"></div>
 <style>
   .dispatch-still { display:block; grid-column:1/-1; width:100%; height:auto; }
