@@ -8,6 +8,7 @@
   position:absolute; inset:var(--nav-top) 0 auto; z-index:10;
   border:0; background:transparent; pointer-events:none;
 }
+.home .header .identity img { width:150px; }
 .home .headrow {
   pointer-events:auto; width:min(56rem,calc(100% - 2 * var(--gutter))); min-height:var(--nav-height);
   margin:auto; gap:clamp(1rem,2vw,2.4rem); padding:0 .7rem 0 1.25rem;
