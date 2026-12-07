@@ -24,6 +24,7 @@ const viewer=document.querySelector('iframe');
 const urls=new Map();
 function bytes(value){return Uint8Array.from(atob(value),c=>c.charCodeAt(0))}
 function assetUrl(path){
+  path=path.split('?')[0];
   if(!urls.has(path)&&assets[path]){
     const [mime,encoded]=assets[path];
     urls.set(path,URL.createObjectURL(new Blob([bytes(encoded)],{type:mime})));

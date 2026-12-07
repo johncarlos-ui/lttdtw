@@ -2,6 +2,7 @@
 import {getLine,heading} from '../lib/pages.mjs';
 import { renderBody } from '../lib/render.mjs';
 import benchTrack from '../lib/bench-track.json';
+import { filmAssetUrl } from '../lib/film-timeline.mjs';
 const {page}=Astro.props;
 const body=page.sections[0].body;
 const home=page.path==='/';
@@ -14,7 +15,7 @@ const homePoster=benchTrack.screen.length ? '/images/workbench-devices.webp' : '
 const mobilePoster=benchTrack.screen.length ? '/images/workbench-devices-mobile.webp' : '/images/workbench-880.webp';
 ---
 <section class:list={['hero',home ? 'home-hero' : 'interior-hero']}>
-  {home && <picture class="hero-photo"><source media="(max-width: 700px)" width="880" height="990" srcset={mobilePoster}/><img src={homePoster} alt="" width="1760" height="990" fetchpriority="high"/></picture>}
+  {home && <picture class="hero-photo"><source media="(max-width: 700px)" width="880" height="1440" srcset={filmAssetUrl(mobilePoster)}/><img src={filmAssetUrl(homePoster)} alt="" width="1760" height="990" fetchpriority="high"/></picture>}
   {!home && <img class="route-photo" src={pagePhoto} alt="" width="1500" height="1000" fetchpriority="high" data-route={page.path}/>}
   <div class="wrap hero-inner">
     <div class="hero-title-group">

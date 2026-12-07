@@ -1,5 +1,6 @@
 export const frameCount = 192;
 export const openingScreens = 1.7;
+export const filmAssetUrl = path => path+'?v=wide-office-2';
 
 // Distances are measured in viewport heights. Booking includes the whole SMS exchange.
 const durations = [1.8, 3.1, 1.7, 1.95, 1.8, 1.7, .85];

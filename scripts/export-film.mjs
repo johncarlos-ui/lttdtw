@@ -22,7 +22,9 @@ try {
   if (frames.length!==frameCount) throw new Error('The clip did not produce the expected frame sequence.');
   execFileSync('ffmpeg',['-v','error','-i',movie,'-an','-frames:v','1',join(stage,'poster.png')]);
   await sharp(join(stage,'poster.png')).resize(1760,990,{fit:'cover'}).webp({quality:87}).toFile(join(stage,'workbench-1760.webp'));
-  await sharp(join(stage,'poster.png')).resize(880,990,{fit:'cover'}).webp({quality:83}).toFile(join(stage,'workbench-880.webp'));
+  const mobileScene = await sharp(join(stage,'poster.png')).resize(880,495,{fit:'cover'}).toBuffer();
+  await sharp({create:{width:880,height:1440,channels:3,background:'#0b0f10'}})
+    .composite([{input:mobileScene,left:0,top:68}]).webp({quality:83}).toFile(join(stage,'workbench-880.webp'));
   await sharp(join(stage,frames.at(-1))).webp({quality:85}).toFile(join(stage,'workbench-close.webp'));
   await mkdir('public/story',{recursive:true});
   await mkdir('public/images',{recursive:true});
