@@ -119,7 +119,7 @@ function traceScreen(visible) {
   const a=keys[right-1],b=keys[right];
   const fraction=(drawnFrame-a.frame)/(b.frame-a.frame);
   const box=layout;
-  const scale=Math.max(box.width/1120,box.height/630);
+  const scale=Math.min(box.width/1120,box.height/630);
   const dx=(box.width-1120*scale)/2,dy=(box.height-630*scale)/2;
   const xy=a.corners.map((value,i)=>(value+(b.corners[i]-value)*fraction)*scale+(i%2?dy:dx));
   screenEdge.setAttribute('d','M'+xy[0]+' '+xy[1]+' L'+xy[2]+' '+xy[3]+' L'+xy[4]+' '+xy[5]+' L'+xy[6]+' '+xy[7]+' Z');
@@ -141,7 +141,7 @@ function positionBenchPoint(selected, visible, activeLine) {
   const a=keys[right-1], b=keys[right];
   const fraction=(drawnFrame-a[0])/(b[0]-a[0]);
   const box=layout;
-  const scale=Math.max(box.width/1120,box.height/630);
+  const scale=Math.min(box.width/1120,box.height/630);
   const x=(a[1]+(b[1]-a[1])*fraction)*scale+(box.width-1120*scale)/2;
   const y=(a[2]+(b[2]-a[2])*fraction)*scale+(box.height-630*scale)/2;
   if (x<0 || x>box.width || y<0 || y>box.height) { benchPoint.hidden=true; pointLeader?.classList.remove('draw'); return; }
