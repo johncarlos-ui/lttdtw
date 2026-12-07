@@ -56,7 +56,7 @@
 .film-shot { width:100%; height:100%; }
 .running .film-shot {
   position:absolute; top:50%; left:var(--shot-focus,33%);
-  width:max(100%,177.777778svh); height:auto; aspect-ratio:16/9;
+  width:max(112%,199.111112svh); height:auto; aspect-ratio:16/9;
   transform:translate(calc(-1 * var(--shot-focus,33%)),-50%);
 }
 .home .running .film-shot :is(img,canvas,video) { display:block; width:100%; height:100%; object-fit:cover; }

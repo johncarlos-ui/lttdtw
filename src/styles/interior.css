@@ -114,6 +114,15 @@
   .service-card[data-open] .service-rotor,.service-card[data-open] .service-formula { transition:none; transform:none; }
   .service-card[data-open="true"] .service-overview,.service-card[data-open="false"] .service-formula { visibility:hidden; }
 }
+
+.department-cards { grid-template-columns:minmax(0,1fr); }
+.department-cards .department-card { grid-column:1/-1; }
+@media(min-width:760px) {
+  .department-card { display:grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); }
+  .department-card-foot { padding:clamp(2rem,4vw,4rem); border-top:0; flex-wrap:wrap; }
+  .department-card-foot h3 { font-size:clamp(1.8rem,3vw,3.1rem); }
+}
+.section-photo { grid-column:1/-1; display:block; width:100%; height:clamp(11rem,24vw,21rem); object-fit:cover; margin-top:1.3rem; }
 @media(max-width:900px) {
   .copy .service-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }

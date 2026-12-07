@@ -1,4 +1,5 @@
 ---
+import WorkCards from './WorkCards.astro';
 import Calculator from './Calculator.astro';
 import DepartmentServices from './DepartmentServices.astro';
 import {getLine, sentenceHeading, splitTable} from '../lib/pages.mjs';
@@ -17,6 +18,15 @@ const closing = name === 'The button' || name === 'Bottom of the page';
 const faq = name === 'Straight answers';
 const theme = closing ? 'closing' : faq ? 'questions' : cards ? 'cards' : formula ? 'math' :
   rulesAt >= 0 ? 'rules' : paired ? 'paired' : 'article';
+const workTable = cards && page.path.startsWith('/solutions/');
+const [,group,slug] = page.path.split('/');
+const dashboard = name.includes('Profit Dashboard');
+const photo = dashboard ? '/images/warehouse-dashboard.webp'
+  : name === 'What it works with' || (number === 3 && !workTable && !closing && !faq)
+    ? group === 'solutions' && slug ? '/images/editorial/solutions/'+slug+'.webp'
+      : group === 'industries' && slug ? '/images/editorial/industries/'+slug+'.webp'
+      : '/images/workbench-close.webp'
+    : null;
 const example = getLine(body,'Example, with made-up numbers');
 const rest = blocks.filter(block=>!block.startsWith('**The math:**') && !(example && block.startsWith('**Example, with made-up numbers:**')));
 ---
@@ -36,9 +46,10 @@ const rest = blocks.filter(block=>!block.startsWith('**The math:**') && !(exampl
     </div> : rulesAt >= 0 ? <div class="rules-layout">
       <div class="rules-intro copy" set:html={renderBody(blocks.slice(0,rulesAt).join('\n\n'))}/>
       <div class="rule-list copy"><h3>The rules it works under</h3><Fragment set:html={renderBody(blocks.slice(rulesAt+1).join('\n\n'))}/></div>
-    </div> : cards ? <DepartmentServices body={content} sectionNumber={number}/>
+    </div> : workTable ? <WorkCards body={content}/> : cards ? <DepartmentServices body={content} sectionNumber={number}/>
     : book ? <div class="section-reading"><p class="fine">Booking is unavailable in this preview.</p><fieldset disabled class="input-grid"><legend>Booking details</legend>{splitTable(body).rows.map(([label,note],i)=><label>{label}<input type={i===2?'tel':i===3?'email':'text'} required={note==='Required'}/><small>{note}</small></label>)}</fieldset></div>
     : calculator ? <Calculator page={page} section={section}/>
     : <div class:list={['copy','section-reading',faq && 'faq-items']} set:html={renderBody(content)}/>}
+    {photo && <img class="section-photo" src={photo} alt="" width="1200" height="600" loading="lazy"/>}
   </div>
 </section>

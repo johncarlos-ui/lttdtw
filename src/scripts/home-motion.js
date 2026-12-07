@@ -101,7 +101,7 @@ function paintSignals(frame) {
 
 function measureStage() {
   const box = stage.getBoundingClientRect();
-  const scale = Math.max(box.width/1120, box.height/630);
+  const scale = stage.querySelector('.film-shot').getBoundingClientRect().width / 1120;
   const relativeBox = el => {
     const r=el.getBoundingClientRect();
     return {left:r.left-box.left, right:r.right-box.left, top:r.top-box.top, bottom:r.bottom-box.top};

@@ -80,6 +80,15 @@ export function pageUrl(name) {
   const key = (alias[name] || name).toLowerCase();
   return pages.find(p => p.name.toLowerCase() === key && !isOnHold(p.path))?.path;
 }
+export function tradePhoto(slug) {
+    return slug === 'electrical' ? '/images/editorial/industries/electrical.webp' : '/images/trades/'+slug+'.webp';
+}
+export function pageHeroPhoto(path) {
+    const [, group, slug, child] = path.split('/');
+    if (slug && !child && group === 'solutions') return departmentPhoto(slug);
+    if (slug && !child && group === 'industries') return tradePhoto(slug);
+    return '/images/editorial'+path.slice(0,-1)+'.webp';
+}
 export function departmentPhoto(slug) {
   return slug === 'human-resources'
     ? '/images/editorial/directory/human-resources.webp'
