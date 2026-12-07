@@ -1,7 +1,7 @@
 import Lenis from 'lenis';
 import { framePlayer } from './frames.js';
 import { scrollVideo } from './scroll-video.js';
-import { filmPosition, chapterPosition } from '../lib/film-timeline.mjs';
+import { filmPosition, chapterPosition, openingCameraFrame, openingDriftMs } from '../lib/film-timeline.mjs';
 import { warehousePaths } from '../lib/warehouse-displays.mjs';
 
 const clamp = value => Math.max(0,Math.min(1,value));
@@ -25,6 +25,11 @@ const benchPoint = film?.querySelector('.bench-point');
 const benchTip = benchPoint?.querySelector('.bench-tip');
 const pointLeader = film?.querySelector('.bench-leader line');
 const objects = JSON.parse(benchPoint?.dataset.objects || '[]');
+// When the viewport trims the sides of the film, follow each featured device.
+const focusStops = [[0, .33], ...objects.map(({points}) => {
+  const first = points[0], last = points.at(-1);
+  return [(first[0]+last[0])/2, clamp((first[1]+last[1])/(2*1120))];
+})];
 const screenEdge = trace?.querySelector('.screen-edge');
 const signalLeader = trace?.querySelector('.signal-leader');
 const leadCard = film?.querySelector('[data-stop="1"] .instrument');
@@ -62,6 +67,7 @@ let activeBeat = -1;
 let lastMetric = -1;
 let libraries;
 let drawnFrame = -1;
+let openingStarted;
 let signalsStarted;
 let signalsFrame = -1;
 let signalsProgress = -1;
@@ -95,15 +101,28 @@ function paintSignals(frame) {
 
 function measureStage() {
   const box = stage.getBoundingClientRect();
+  const scale = Math.max(box.width/1120, box.height/630);
   const relativeBox = el => {
     const r=el.getBoundingClientRect();
     return {left:r.left-box.left, right:r.right-box.left, top:r.top-box.top, bottom:r.bottom-box.top};
   };
   return {
-    width:box.width, height:box.height,
+    width:box.width, height:box.height, scale, dy:(box.height-630*scale)/2, dx:0,
     cards:surfacesByPanel.map(surfaces=>surfaces.map(relativeBox)),
     lead:leadCard ? relativeBox(leadCard) : null
   };
+}
+function frameShot(frame) {
+  const overflow = layout.width - 1120 * layout.scale;
+  if (overflow >= -.01) return;
+  const next = focusStops.findIndex(point => point[0] > frame);
+  let focus = focusStops.at(-1)[1];
+  if (next > 0) {
+    const [start, from] = focusStops[next-1], [end, to] = focusStops[next];
+    focus = from + (to-from)*smoothstep((frame-start)/(end-start));
+  }
+  layout.dx = overflow * focus;
+  stage.style.setProperty('--shot-focus', (100*focus)+'%');
 }
 function invalidateLayout() {
   layout=null;
@@ -118,9 +137,7 @@ function traceScreen(visible) {
   const right=keys.findIndex((key,i)=>i && key.frame>=drawnFrame);
   const a=keys[right-1],b=keys[right];
   const fraction=(drawnFrame-a.frame)/(b.frame-a.frame);
-  const box=layout;
-  const scale=Math.min(box.width/1120,box.height/630);
-  const dx=(box.width-1120*scale)/2,dy=(box.height-630*scale)/2;
+  const {scale,dx,dy}=layout;
   const xy=a.corners.map((value,i)=>(value+(b.corners[i]-value)*fraction)*scale+(i%2?dy:dx));
   screenEdge.setAttribute('d','M'+xy[0]+' '+xy[1]+' L'+xy[2]+' '+xy[3]+' L'+xy[4]+' '+xy[5]+' L'+xy[6]+' '+xy[7]+' Z');
   const card=layout.lead;
@@ -141,9 +158,8 @@ function positionBenchPoint(selected, visible, activeLine) {
   const a=keys[right-1], b=keys[right];
   const fraction=(drawnFrame-a[0])/(b[0]-a[0]);
   const box=layout;
-  const scale=Math.min(box.width/1120,box.height/630);
-  const x=(a[1]+(b[1]-a[1])*fraction)*scale+(box.width-1120*scale)/2;
-  const y=(a[2]+(b[2]-a[2])*fraction)*scale+(box.height-630*scale)/2;
+  const x=(a[1]+(b[1]-a[1])*fraction)*box.scale+box.dx;
+  const y=(a[2]+(b[2]-a[2])*fraction)*box.scale+box.dy;
   if (x<0 || x>box.width || y<0 || y>box.height) { benchPoint.hidden=true; pointLeader?.classList.remove('draw'); return; }
   // If a card covers the prop, place its control just above the card and
   // keep the thin leader attached to the measured position in the footage.
@@ -180,7 +196,7 @@ function metricProgress(value) {
   }
 }
 
-function animateStage(progress, near, {intro, isOpening, selected, local}) {
+function animateStage(near, {intro, isOpening, selected, local}) {
   const t = selected + local;
   const titleFade = clamp((intro - .14) / .16);
   const contextEnter = clamp((intro - .34) / .14);
@@ -189,7 +205,7 @@ function animateStage(progress, near, {intro, isOpening, selected, local}) {
   if (openingTitle) openingTitle.inert = !isOpening || titleFade===1;
   if (openingContext) openingContext.inert = !isOpening || contextFade===0;
   film.classList.toggle('is-opening', isOpening);
-  film.classList.toggle('at-first-frame',progress<=0);
+  film.classList.toggle('at-first-frame',drawnFrame<=0);
   stage.style.setProperty('--title-opacity', String(1-titleFade));
   stage.style.setProperty('--title-rise', -36*titleFade+'px');
   stage.style.setProperty('--context-opacity', String(contextFade));
@@ -304,13 +320,23 @@ function paint() {
   if (bounds.bottom<=innerHeight+2) paintDetails();
   if (!near && lastStageProgress===target) return;
   const position=filmPosition(target);
-  if (near && player) player.seek(position.frame);
+  if (near && player) {
+    let frame = position.frame;
+    if (position.isOpening && drawnFrame >= 0) {
+      openingStarted ??= performance.now();
+      const elapsed = performance.now() - openingStarted;
+      frame = openingCameraFrame(frame, elapsed);
+      if (elapsed < openingDriftMs) schedule();
+    }
+    player.seek(frame);
+  }
   if (near) paintSignals(Math.max(0,drawnFrame));
   if (layout && target===lastStageProgress && drawnFrame===lastDecoded) return;
   layout ??= measureStage();
+  frameShot(Math.max(0, drawnFrame));
   lastStageProgress=target;
   lastDecoded=drawnFrame;
-  animateStage(target,near,position);
+  animateStage(near,position);
 }
 function schedule() {
   if (!renderRequest) renderRequest=requestAnimationFrame(paint);
@@ -355,6 +381,8 @@ async function enhanceScroll(version) {
 function resetMode() {
   generation++;
   drawnFrame=-1;
+  openingStarted=undefined;
+  stage.style.removeProperty('--shot-focus');
   signalsStarted=undefined; signalsFrame=-1; signalsProgress=-1;
   if (benchPoint) benchPoint.hidden=true;
   trace?.classList.remove('visible');

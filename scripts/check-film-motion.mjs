@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chapterPosition, filmPosition, frameCount } from '../src/lib/film-timeline.mjs';
+import { chapterPosition, filmPosition, frameCount, openingCameraFrame, openingDriftMs } from '../src/lib/film-timeline.mjs';
 import { framePlayer } from '../src/scripts/frames.js';
 
 const frameAt = progress => filmPosition(progress).frame;
@@ -18,6 +18,19 @@ for (let i = 0; i <= 10000; i++) {
 }
 assert.equal(frameAt(0), 0);
 assert.equal(frameAt(1), frameCount-1);
+
+const firstChapterFrame = frameAt(chapterPosition(0,0));
+assert.equal(openingCameraFrame(0,0),0);
+assert(openingCameraFrame(0,openingDriftMs) > 0);
+for (const elapsed of [0, openingDriftMs / 2, openingDriftMs, 2 * openingDriftMs]) {
+  let last = -1;
+  for (let i = 0; i <= 200; i++) {
+    const frame = openingCameraFrame(firstChapterFrame * i / 200, elapsed);
+    assert(frame >= last, 'The opening pan reverses as the visitor scrolls.');
+    last = frame;
+  }
+  assert.equal(last, firstChapterFrame, 'The pan must meet the first chapter at its measured frame.');
+}
 
 // Complete the two neighboring decodes out of order. Only a display tick may
 // paint, even if multiple images finish decoding between wheel events.

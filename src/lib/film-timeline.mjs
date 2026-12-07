@@ -1,6 +1,6 @@
 export const frameCount = 192;
 export const openingScreens = 1.7;
-export const filmAssetUrl = path => path+'?v=wide-office-2';
+export const filmAssetUrl = path => path+'?v=tracking-desk-1';
 
 // Distances are measured in viewport heights. Booking includes the whole SMS exchange.
 const durations = [1.8, 3.1, 1.7, 1.95, 1.8, 1.7, .85];
@@ -14,6 +14,14 @@ const speeds = shotLengths.map((length, i) => (cameraMarks[i+1] - cameraMarks[i]
 const velocities = [speeds[0], ...speeds.slice(1).map((speed, i) =>
   2 * speeds[i] * speed / (speeds[i] + speed)), 0];
 const unit = n => Math.max(0, Math.min(1, n));
+
+// A short opening drift gives way continuously to scroll by the first chapter.
+export const openingDriftMs = 2800;
+export function openingCameraFrame(frame, elapsedMs) {
+  const t = unit(elapsedMs / openingDriftMs);
+  const remaining = unit(1 - frame / cameraMarks[1]);
+  return frame + 12 * t * t * (3 - 2 * t) * remaining ** 1.2;
+}
 
 export function chapterPosition(chapter, local) {
   return (starts[chapter] + durations[chapter] * unit(local)) / travelScreens;
