@@ -149,7 +149,7 @@
 .band-5 ol::before,.band-5 ol::after { content:""; position:absolute; top:0; bottom:0; left:0; width:2px; background:#373e40; }
 .band-5 ol::after { transform-origin:top; transform:scaleY(var(--line-progress,1)); background:var(--blue); }
 .band-5 .band-body li { counter-increment:stage; padding:0 0 1.4rem 2.5rem; position:relative; color:#c9cece; }
-.band-5 li::before { content:counter(stage,decimal-leading-zero); position:absolute; left:0; color:var(--blue); font-size:.9rem; font-variant-numeric:tabular-nums; font-weight:bold; }
+.band-5 li::before { content:counter(stage); position:absolute; left:0; color:var(--blue); font-size:.9rem; font-variant-numeric:tabular-nums; font-weight:bold; }
 .band-5 li strong { display:block; font-size:1.22rem; letter-spacing:-.025em; color:white; }
 .audit-details { margin:1.75rem 0; border-top:1px solid #a7b0ae; }
 .audit-details>div { display:grid; grid-template-columns:minmax(7rem,.62fr) 1.7fr; gap:1.25rem; padding-block:1.15rem; border-bottom:1px solid #b9bebb; }

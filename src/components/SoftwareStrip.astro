@@ -7,15 +7,22 @@ const { names } = Astro.props;
 ---
 <section class="wrap software-strip" aria-label="Works with">
   <strong>Works with</strong>
-  <ul role="list">
+  <ul role="list" class:list={[{ "eight-logos": names.length === 8 }]}>
     {names.map(name => <li><SoftwareLogo name={name} /></li>)}
   </ul>
 </section>
 
 <style>
-  .software-strip { padding-block: clamp(1.6rem, 4vw, 3rem); border-block: 1px solid var(--line); }
+  .software-strip { container-type: inline-size; padding-block: clamp(1.6rem, 4vw, 3rem); border-block: 1px solid var(--line); }
   strong { display: block; margin-bottom: .9rem; color: var(--blue); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; }
   ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,7.5rem),1fr)); gap: 2px; padding: 0; margin: 0; list-style: none; }
+  .eight-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+  @container (min-width: 36rem) {
+    .eight-logos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @container (min-width: 76rem) {
+    .eight-logos { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  }
   li { display: flex; min-width: 0; }
   @media (max-width: 35rem) {
     ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
