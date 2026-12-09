@@ -19,7 +19,11 @@ function readPageCopy() {
   return readFileSync(source, 'utf8');
 }
 
-const copy = readPageCopy().replace(/\r\n/g, '\n');
+// The deployment may still supply an earlier revision of the client copy.
+const copy = readPageCopy()
+  .replace(/\r\n/g, '\n')
+  .replace(/\bai( +)employee/gi, (term, space) =>
+    'AI' + space + (term === term.toUpperCase() ? 'OPERATOR' : 'Operator'));
 export const cells = line => line.trim().slice(1, -1).split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, '|'));
 const blocks = copy.split(/^# /m).slice(1);
 const index = blocks[0].split('## The pages')[1].split('\n').filter(line => /^\| [^|]+ \| \//.test(line)).map(cells);
